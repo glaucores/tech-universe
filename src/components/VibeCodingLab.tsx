@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, Code2, FileCode2, FileCss, FileText, Play, RotateCcw, Terminal, Eye, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Code2, FileCode2, FileText, Play, RotateCcw, Terminal, Eye, ShieldCheck } from "lucide-react";
 
 type FileKey = "index.html" | "style.css" | "app.js";
 const starters: Record<FileKey,string> = {
@@ -60,7 +60,7 @@ button.addEventListener("click", () => {
 });`
 };
 
-const icons = { "index.html": FileCode2, "style.css": FileCss, "app.js": FileText };
+const icons = { "index.html": FileCode2, "style.css": FileCode2, "app.js": FileText };
 
 export default function VibeCodingLab({ onBack }: { onBack: () => void }) {
   const [activeFile, setActiveFile] = useState<FileKey>("index.html");
