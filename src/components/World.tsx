@@ -11,10 +11,9 @@ type PortalConfig = {
   enabled: boolean;
 };
 
+// Keep the world focused on the working demo portal for now.
 const portals: PortalConfig[] = [
-  { id: "database", position: [-3, 0, -1], color: "#6fffe9", label: "DATABASE LAB", enabled: true },
-  { id: "orderflow", position: [0, 0, -3.2], color: "#a78bfa", label: "ORDER FLOW LAB", enabled: true },
-  { id: "incident", position: [3, 0, -1], color: "#f6ad75", label: "INCIDENT LAB", enabled: false }
+  { id: "orderflow", position: [0, 0, -3.2], color: "#a78bfa", label: "ORDER FLOW LAB", enabled: true }
 ];
 
 function Portal({ portal, onEnter }: { portal: PortalConfig; onEnter: () => void }) {
@@ -22,91 +21,58 @@ function Portal({ portal, onEnter }: { portal: PortalConfig; onEnter: () => void
   return (
     <group position={portal.position}>
       <mesh position={[0, 1.15, 0]}>
-        <torusGeometry args={[0.78, 0.055, 16, 80]} />
-        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={portal.enabled ? 2.2 : 0.8} />
+        <torusGeometry args={[0.9, 0.065, 16, 96]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={2.4} />
       </mesh>
-      <mesh position={[0, 1.15, -0.04]}>
-        <circleGeometry args={[0.72, 48]} />
-        <meshBasicMaterial color={color} transparent opacity={portal.enabled ? 0.14 : 0.06} />
+      <mesh position={[0, 1.15, -0.045]}>
+        <circleGeometry args={[0.82, 64]} />
+        <meshBasicMaterial color={color} transparent opacity={0.2} />
       </mesh>
       <mesh position={[0, 0.1, 0]}>
-        <cylinderGeometry args={[0.9, 0.9, 0.12, 48]} />
+        <cylinderGeometry args={[1.02, 1.02, 0.14, 48]} />
         <meshStandardMaterial color="#18243a" metalness={0.7} roughness={0.25} />
       </mesh>
-      <pointLight position={[0, 1.2, 0.5]} color={color} intensity={portal.enabled ? 2 : 0.7} distance={4} />
-      <Html position={[0, 2.2, 0]} center distanceFactor={8}>
-        <button className={`portal-label ${portal.enabled ? "" : "portal-disabled"}`} onClick={onEnter} disabled={!portal.enabled}>
-          {portal.label}<span>{portal.enabled ? "ENTER LAB ↗" : "IN DEVELOPMENT"}</span>
+      <pointLight position={[0, 1.2, 0.5]} color={color} intensity={2.4} distance={5} />
+      <Html position={[0, 2.35, 0]} center distanceFactor={8}>
+        <button className="portal-label" onClick={onEnter}>
+          {portal.label}<span>OPEN SIMULATOR ↗</span>
         </button>
       </Html>
     </group>
   );
 }
 
-function Headquarters() {
-  return <group position={[0,0,-7.1]}>
-    <mesh position={[0,1.5,0]} castShadow><boxGeometry args={[5,3,2.1]}/><meshStandardMaterial color="#14263a" metalness={0.55}/></mesh>
-    <mesh position={[0,3.15,0]} rotation={[0,0,Math.PI/4]}><coneGeometry args={[3.7,1.5,4]}/><meshStandardMaterial color="#263b54"/></mesh>
-    <mesh position={[0,1.55,1.06]}><planeGeometry args={[3.8,1.7]}/><meshBasicMaterial color="#103044"/></mesh>
-    {[-1.4,-0.45,0.45,1.4].map(x=><mesh key={x} position={[x,1.6,1.09]}><boxGeometry args={[0.55,1.1,0.03]}/><meshBasicMaterial color="#62e9d4" transparent opacity={0.55}/></mesh>)}
-    <mesh position={[0,0.55,1.1]}><boxGeometry args={[0.8,1.1,0.08]}/><meshStandardMaterial color="#6fffe9" emissive="#36cbb9" emissiveIntensity={0.5}/></mesh>
-    <Html position={[0,4.2,0]} center><div className="hq-sign">YOUR HQ <span>TECH UNIVERSE</span></div></Html>
-  </group>;
-}
-function CityBlock({ position, size, accent }: { position: [number, number, number]; size: [number, number, number]; accent: string }) {
-  return (
-    <group position={position}>
-      <mesh position={[0, size[1] / 2, 0]} castShadow receiveShadow>
-        <boxGeometry args={size} />
-        <meshStandardMaterial color="#111f32" metalness={0.65} roughness={0.32} />
-      </mesh>
-      <mesh position={[0, size[1] + 0.015, 0]}>
-        <boxGeometry args={[size[0] * 0.82, 0.035, size[2] * 0.82]} />
-        <meshBasicMaterial color={accent} />
-      </mesh>
-      {Array.from({ length: 3 }).map((_, index) => (
-        <mesh key={index} position={[0, 0.45 + index * 0.55, size[2] / 2 + 0.012]}>
-          <boxGeometry args={[size[0] * 0.62, 0.055, 0.025]} />
-          <meshBasicMaterial color={accent} transparent opacity={0.72} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-function Walkway({ position, rotation = 0 }: { position: [number, number, number]; rotation?: number }) {
-  return (
-    <group position={position} rotation={[0, rotation, 0]}>
-      <mesh position={[0, -0.015, 0]}>
-        <boxGeometry args={[1.15, 0.035, 5.2]} />
-        <meshStandardMaterial color="#14263a" metalness={0.55} roughness={0.4} />
-      </mesh>
-      {[-0.48, 0.48].map((x) => (
-        <mesh key={x} position={[x, 0.012, 0]}>
-          <boxGeometry args={[0.025, 0.025, 5]} />
-          <meshBasicMaterial color="#3b9c9b" />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-function Avatar({ onNearbyChange, onEnter }: { onNearbyChange: (portal: PortalConfig | null) => void; onEnter: (portalId: string) => void }) {
+function Avatar({
+  onNearbyChange,
+  onEnter
+}: {
+  onNearbyChange: (portal: PortalConfig | null) => void;
+  onEnter: (portalId: string) => void;
+}) {
   const group = useRef<THREE.Group>(null);
   const position = useRef(new THREE.Vector3(0, 0, 1.6));
   const keys = useRef(new Set<string>());
-  const { camera } = useThree();
+  const { camera, gl } = useThree();
   const cameraTarget = useRef(new THREE.Vector3());
   const lastNearby = useRef<string | null>(null);
+  const yaw = useRef(0);
+  const pitch = useRef(0.38);
+  const dragging = useRef(false);
+  const lastPointer = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
-      if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "e"].includes(event.key.toLowerCase())) {
-        if ((event.target as HTMLElement)?.tagName !== "TEXTAREA" && (event.target as HTMLElement)?.tagName !== "INPUT") event.preventDefault();
+      const key = event.key.toLowerCase();
+      if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "e"].includes(key)) {
+        const target = event.target as HTMLElement | null;
+        if (target?.tagName !== "TEXTAREA" && target?.tagName !== "INPUT") event.preventDefault();
       }
-      keys.current.add(event.key.toLowerCase());
-      if (event.key.toLowerCase() === "e") {
-        const nearest = portals.find((portal) => portal.enabled && position.current.distanceTo(new THREE.Vector3(portal.position[0], 0, portal.position[2])) < 1.9);
+      keys.current.add(key);
+      if (key === "e") {
+        const nearest = portals.find((portal) =>
+          portal.enabled &&
+          position.current.distanceTo(new THREE.Vector3(portal.position[0], 0, portal.position[2])) < 1.9
+        );
         if (nearest) onEnter(nearest.id);
       }
     };
@@ -119,13 +85,56 @@ function Avatar({ onNearbyChange, onEnter }: { onNearbyChange: (portal: PortalCo
     };
   }, [onEnter]);
 
+  useEffect(() => {
+    const element = gl.domElement;
+    const pointerDown = (event: PointerEvent) => {
+      if (event.button !== 0) return;
+      dragging.current = true;
+      lastPointer.current = { x: event.clientX, y: event.clientY };
+      element.setPointerCapture(event.pointerId);
+      element.style.cursor = "grabbing";
+    };
+    const pointerMove = (event: PointerEvent) => {
+      if (!dragging.current) return;
+      const deltaX = event.clientX - lastPointer.current.x;
+      const deltaY = event.clientY - lastPointer.current.y;
+      lastPointer.current = { x: event.clientX, y: event.clientY };
+      yaw.current -= deltaX * 0.006;
+      pitch.current = THREE.MathUtils.clamp(pitch.current + deltaY * 0.004, -0.05, 1.05);
+    };
+    const pointerUp = () => {
+      dragging.current = false;
+      element.style.cursor = "grab";
+    };
+    const contextMenu = (event: Event) => event.preventDefault();
+
+    element.style.cursor = "grab";
+    element.addEventListener("pointerdown", pointerDown);
+    element.addEventListener("pointermove", pointerMove);
+    element.addEventListener("pointerup", pointerUp);
+    element.addEventListener("pointercancel", pointerUp);
+    element.addEventListener("contextmenu", contextMenu);
+    return () => {
+      element.style.cursor = "";
+      element.removeEventListener("pointerdown", pointerDown);
+      element.removeEventListener("pointermove", pointerMove);
+      element.removeEventListener("pointerup", pointerUp);
+      element.removeEventListener("pointercancel", pointerUp);
+      element.removeEventListener("contextmenu", contextMenu);
+    };
+  }, [gl]);
+
   useFrame((_, delta) => {
     if (!group.current) return;
+
     const direction = new THREE.Vector3(
-      Number(keys.current.has("d") || keys.current.has("arrowright")) - Number(keys.current.has("a") || keys.current.has("arrowleft")),
+      Number(keys.current.has("d") || keys.current.has("arrowright")) -
+        Number(keys.current.has("a") || keys.current.has("arrowleft")),
       0,
-      Number(keys.current.has("s") || keys.current.has("arrowdown")) - Number(keys.current.has("w") || keys.current.has("arrowup"))
+      Number(keys.current.has("s") || keys.current.has("arrowdown")) -
+        Number(keys.current.has("w") || keys.current.has("arrowup"))
     );
+
     if (direction.lengthSq() > 0) {
       direction.normalize();
       position.current.addScaledVector(direction, Math.min(delta, 0.05) * 3.2);
@@ -133,15 +142,26 @@ function Avatar({ onNearbyChange, onEnter }: { onNearbyChange: (portal: PortalCo
       position.current.z = THREE.MathUtils.clamp(position.current.z, -8, 8);
       group.current.rotation.y = Math.atan2(direction.x, direction.z);
     }
+
     group.current.position.copy(position.current);
-    const nearest = portals.find((portal) => position.current.distanceTo(new THREE.Vector3(portal.position[0], 0, portal.position[2])) < 2.1) ?? null;
+
+    const nearest = portals.find((portal) =>
+      position.current.distanceTo(new THREE.Vector3(portal.position[0], 0, portal.position[2])) < 2.1
+    ) ?? null;
     if ((nearest?.id ?? null) !== lastNearby.current) {
       lastNearby.current = nearest?.id ?? null;
       onNearbyChange(nearest);
     }
-    cameraTarget.current.set(position.current.x, 4.4, position.current.z + 7);
-    camera.position.lerp(cameraTarget.current, 1 - Math.exp(-4 * delta));
-    camera.lookAt(position.current.x, 0.9, position.current.z - 1.2);
+
+    const distance = 7;
+    const horizontalDistance = distance * Math.cos(pitch.current);
+    cameraTarget.current.set(
+      position.current.x + Math.sin(yaw.current) * horizontalDistance,
+      position.current.y + 1.1 + Math.sin(pitch.current) * distance,
+      position.current.z + Math.cos(yaw.current) * horizontalDistance
+    );
+    camera.position.lerp(cameraTarget.current, 1 - Math.exp(-5 * delta));
+    camera.lookAt(position.current.x, position.current.y + 1.05, position.current.z);
   });
 
   return (
@@ -163,11 +183,18 @@ function Avatar({ onNearbyChange, onEnter }: { onNearbyChange: (portal: PortalCo
   );
 }
 
-export default function World({ onEnterLab, onEnterFlow }: { onEnterLab: () => void; onEnterFlow: () => void }) {
+export default function World({
+  onEnterLab,
+  onEnterFlow
+}: {
+  onEnterLab: () => void;
+  onEnterFlow: () => void;
+}) {
   const [nearby, setNearby] = useState<PortalConfig | null>(null);
+
   return (
     <div className="world-canvas">
-      <Canvas camera={{ position: [0, 4.4, 8.6], fov: 48 }} shadows>
+      <Canvas camera={{ position: [0, 3.7, 8.1], fov: 48 }} shadows>
         <color attach="background" args={["#070b14"]} />
         <fog attach="fog" args={["#070b14", 12, 28]} />
         <ambientLight intensity={0.65} />
@@ -178,23 +205,20 @@ export default function World({ onEnterLab, onEnterFlow }: { onEnterLab: () => v
           <planeGeometry args={[24, 24]} />
           <meshStandardMaterial color="#0b1322" metalness={0.45} roughness={0.65} />
         </mesh>
-        <Headquarters />\n        <Walkway position={[-3, 0.02, 2.1]} rotation={0} />
-        <Walkway position={[0, 0.02, 2.1]} rotation={0} />
-        <Walkway position={[3, 0.02, 2.1]} rotation={0} />
-        <CityBlock position={[-7.2, 0, -2.4]} size={[2.1, 3.6, 2.1]} accent="#397f91" />
-        <CityBlock position={[-6.2, 0, 3.5]} size={[1.3, 2.3, 1.5]} accent="#397f91" />
-        <CityBlock position={[7.2, 0, -2.4]} size={[2.1, 4.5, 2.1]} accent="#8c6fc0" />
-        <CityBlock position={[6.3, 0, 3.7]} size={[1.4, 2.8, 1.5]} accent="#8c6fc0" />
         {portals.map((portal) => (
-          <Portal key={portal.id} portal={portal} onEnter={portal.id === "orderflow" ? onEnterFlow : portal.enabled ? onEnterLab : () => undefined} />
+          <Portal key={portal.id} portal={portal} onEnter={portal.id === "orderflow" ? onEnterFlow : onEnterLab} />
         ))}
         <Avatar onNearbyChange={setNearby} onEnter={(id) => id === "orderflow" ? onEnterFlow() : onEnterLab()} />
       </Canvas>
-      <div className="movement-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE <span>•</span> <kbd>E</kbd> ENTER PORTAL <span>•</span> CAMERA FOLLOWS AVATAR</div>
+      <div className="movement-hint">
+        <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE
+        <span>•</span> DRAG MOUSE TO ROTATE CAMERA
+        <span>•</span> <kbd>E</kbd> OPEN PORTAL
+      </div>
       {nearby && (
         <div className="nearby-prompt">
           <strong>{nearby.label}</strong>
-          <span>{nearby.enabled ? "Press E to enter" : "Laboratory in development"}</span>
+          <span>Press E to open simulator</span>
         </div>
       )}
     </div>
