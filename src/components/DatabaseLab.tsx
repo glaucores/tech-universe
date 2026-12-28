@@ -21,12 +21,12 @@ export default function DatabaseLab({ onBack }: { onBack: () => void }) {
       setRan(false);
       return;
     }
-    if (!/\\bfrom\\s+incidents\\b/i.test(query)) {
+    if (!/\bfrom\s+incidents\b/i.test(query)) {
       setMessage("This lab contains one table: incidents. Use FROM incidents.");
       setRan(false);
       return;
     }
-    if (/\\b(join|union|having|group\\s+by|with|into)\\b/i.test(query)) {
+    if (/\b(join|union|having|group\s+by|with|into)\b/i.test(query)) {
       setMessage("That SQL feature is not available in this introductory sandbox yet.");
       setRan(false);
       return;
