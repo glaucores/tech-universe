@@ -17,7 +17,7 @@ const portals: PortalConfig[] = [
   { id: "incident", position: [3, 0, -1], color: "#f6ad75", label: "INCIDENT LAB", enabled: false }
 ];
 
-function Portal({ portal, onEnter }: { portal: PortalConfig; onEnter: (portalId: string) => void }) {
+function Portal({ portal, onEnter }: { portal: PortalConfig; onEnter: () => void }) {
   const color = portal.color;
   return (
     <group position={portal.position}>
@@ -91,7 +91,7 @@ function Walkway({ position, rotation = 0 }: { position: [number, number, number
   );
 }
 
-function Avatar({ onNearbyChange, onEnter }: { onNearbyChange: (portal: PortalConfig | null) => void; onEnter: () => void }) {
+function Avatar({ onNearbyChange, onEnter }: { onNearbyChange: (portal: PortalConfig | null) => void; onEnter: (portalId: string) => void }) {
   const group = useRef<THREE.Group>(null);
   const position = useRef(new THREE.Vector3(0, 0, 1.6));
   const keys = useRef(new Set<string>());
