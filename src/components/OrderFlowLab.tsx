@@ -88,16 +88,6 @@ function Motherboard({step,running,onInspect,showRoutes,showServices,showTrace}:
    <mesh position={[0,.27,0]}><boxGeometry args={[.52,.025,.44]}/><meshBasicMaterial color="#8b9cff"/></mesh>
    <pointLight position={[0,.8,0]} color="#8296ff" intensity={1.1} distance={3}/>
   </group>
-  <group position={[-5.15,0,1.65]} rotation={[0,-.18,0]}>
-   <mesh position={[0,1.05,0]}><capsuleGeometry args={[.22,.48,5,10]}/><meshStandardMaterial color="#152b45" metalness={.8} roughness={.25}/></mesh>
-   <mesh position={[0,1.52,0]}><sphereGeometry args={[.19,20,20]}/><meshStandardMaterial color="#1b3555" metalness={.7}/></mesh>
-   <mesh position={[0,1.53,.17]}><boxGeometry args={[.2,.035,.025]}/><meshBasicMaterial color="#65f5e3"/></mesh>
-   <mesh position={[-.29,1.02,0]} rotation={[0,0,-.12]}><capsuleGeometry args={[.075,.38,5,8]}/><meshStandardMaterial color="#1b3555" metalness={.7}/></mesh>
-   <mesh position={[.29,1.02,0]} rotation={[0,0,.12]}><capsuleGeometry args={[.075,.38,5,8]}/><meshStandardMaterial color="#1b3555" metalness={.7}/></mesh>
-   <mesh position={[-.13,.42,0]}><capsuleGeometry args={[.085,.42,5,8]}/><meshStandardMaterial color="#1b3555" metalness={.7}/></mesh>
-   <mesh position={[.13,.42,0]}><capsuleGeometry args={[.085,.42,5,8]}/><meshStandardMaterial color="#1b3555" metalness={.7}/></mesh>
-   <pointLight position={[0,1.5,.25]} color="#65f5e3" intensity={.7} distance={2.5}/>
-  </group>
   {showTrace&&<mesh ref={packet} position={[-4.2,.4,0]}><octahedronGeometry args={[.16,1]}/><meshStandardMaterial color="#fff0a8" emissive="#ffbd58" emissiveIntensity={2.5}/></mesh>}
  </>;
 }
