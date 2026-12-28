@@ -4,18 +4,16 @@ import { Html, Stars } from "@react-three/drei";
 import * as THREE from "three";
 
 type PortalConfig = { id:string; position:[number,number,number]; color:string; label:string; enabled:boolean };
-const portals:PortalConfig[]=[{id:"orderflow",position:[0,0,-3.2],color:"#7b5cff",label:"ORDER FLOW LAB",enabled:true},{id:"cyber",position:[3.5,0,-5.5],color:"#ff5577",label:"CYBER DEFENSE LAB",enabled:true}];
+const portals:PortalConfig[]=[{id:"orderflow",position:[0,0,-3.2],color:"#7b5cff",label:"ORDER FLOW LAB",enabled:true},{id:"cyber",position:[3.5,0,-5.5],color:"#ff5577",label:"CYBER DEFENSE LAB",enabled:true},{id:"vibe",position:[-3.5,0,-5.5],color:"#35e6c5",label:"VIBE CODING STUDIO",enabled:true}];
 
-function Portal({onEnter,security=false}:{onEnter:()=>void;security?:boolean}) {
- const color=security?"#ff5577":"#7b5cff";
- const position: [number,number,number]=security?[3.5,0,-5.5]:[0,0,-3.2];
- const label=security?"CYBER DEFENSE LAB":"ORDER FLOW LAB";
+function Portal({config,onEnter}:{config:PortalConfig;onEnter:()=>void}) {
+ const {color,label,position}=config;
  return <group position={position}>
   <mesh position={[0,1.15,0]}><torusGeometry args={[0.9,0.065,16,96]}/><meshStandardMaterial color={color} emissive={color} emissiveIntensity={3}/></mesh>
   <mesh position={[0,1.15,-0.045]}><circleGeometry args={[0.82,64]}/><meshBasicMaterial color={color} transparent opacity={0.22}/></mesh>
   <mesh position={[0,0.1,0]}><cylinderGeometry args={[1.02,1.02,0.14,48]}/><meshStandardMaterial color="#111a35" metalness={0.8} roughness={0.2}/></mesh>
   <pointLight position={[0,1.2,0.5]} color={color} intensity={3} distance={6}/>
-  <Html position={[0,2.35,0]} center distanceFactor={8}><button className="portal-label" onClick={onEnter}>{label}<span>ENTER THE SIMULATION ↗</span></button></Html>
+  <Html position={[0,2.35,0]} center distanceFactor={8}><button className="portal-label" onClick={onEnter}>{label}<span>ENTER THE STUDIO ↗</span></button></Html>
  </group>;
 }
 function TronDistrict(){
@@ -33,6 +31,7 @@ function TronDistrict(){
   </group>)}
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.015,-3.2]}><ringGeometry args={[1.25,1.32,64]}/><meshBasicMaterial color="#8b5cff"/></mesh> 
   <mesh rotation={[-Math.PI/2,0,0]} position={[3.5,0.016,-5.5]}><ringGeometry args={[1.25,1.32,64]}/><meshBasicMaterial color="#ff5577"/></mesh>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[-3.5,0.016,-5.5]}><ringGeometry args={[1.25,1.32,64]}/><meshBasicMaterial color="#35e6c5"/></mesh>
  </group>;
 }
 function Avatar({onNearbyChange,onEnter}:{onNearbyChange:(p:PortalConfig|null)=>void;onEnter:(id:string)=>void}){
@@ -51,7 +50,7 @@ function Avatar({onNearbyChange,onEnter}:{onNearbyChange:(p:PortalConfig|null)=>
   <pointLight position={[0,1.45,0.3]} color="#5fffea" intensity={1.2} distance={3}/>
  </group>;
 }
-export default function World({onEnterFlow,onEnterSecurity}:{onEnterFlow:()=>void;onEnterSecurity:()=>void}){
+export default function World({onEnterFlow,onEnterSecurity,onEnterVibe}:{onEnterFlow:()=>void;onEnterSecurity:()=>void;onEnterVibe:()=>void}){
  const [nearby,setNearby]=useState<PortalConfig|null>(null);
- return <div className="world-canvas"><Canvas camera={{position:[0,3.7,8.1],fov:48}} shadows><color attach="background" args={["#02050d"]}/><fog attach="fog" args={["#02050d",15,48]}/><ambientLight intensity={0.45}/><directionalLight position={[5,10,4]} intensity={1.1} castShadow/><Stars radius={90} depth={55} count={2200} factor={2.2} saturation={0.8} fade speed={0.8}/><TronDistrict/><Portal onEnter={onEnterFlow}/><Portal security onEnter={onEnterSecurity}/><Avatar onNearbyChange={setNearby} onEnter={(id)=>id==="cyber"?onEnterSecurity():onEnterFlow()}/></Canvas><div className="movement-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE <span>•</span> DRAG MOUSE TO ROTATE CAMERA <span>•</span> <kbd>E</kbd> OPEN PORTAL</div>{nearby&&<div className="nearby-prompt"><strong>{nearby.label}</strong><span>Press E to enter portal</span></div>}</div>;
+ return <div className="world-canvas"><Canvas camera={{position:[0,3.7,8.1],fov:48}} shadows><color attach="background" args={["#02050d"]}/><fog attach="fog" args={["#02050d",15,48]}/><ambientLight intensity={0.45}/><directionalLight position={[5,10,4]} intensity={1.1} castShadow/><Stars radius={90} depth={55} count={2200} factor={2.2} saturation={0.8} fade speed={0.8}/><TronDistrict/>{portals.map((portal)=><Portal key={portal.id} config={portal} onEnter={()=>portal.id==="cyber"?onEnterSecurity():portal.id==="vibe"?onEnterVibe():onEnterFlow()}/>)}<Avatar onNearbyChange={setNearby} onEnter={(id)=>id==="cyber"?onEnterSecurity():id==="vibe"?onEnterVibe():onEnterFlow()}/></Canvas><div className="movement-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE <span>•</span> DRAG MOUSE TO ROTATE CAMERA <span>•</span> <kbd>E</kbd> OPEN PORTAL</div>{nearby&&<div className="nearby-prompt"><strong>{nearby.label}</strong><span>Press E to enter portal</span></div>}</div>;
 }
