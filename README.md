@@ -7,9 +7,11 @@ Tech Universe is an early-stage personal portfolio project. The long-term vision
 ## Current MVP
 
 - A navigable 3D hub built with React Three Fiber.
+- A controllable avatar with WASD / arrow-key movement.
+- A third-person follow camera.
+- Proximity prompts and the E key to enter the available Database Lab.
 - Three portal concepts: Database, Automation and Incident labs.
-- A working Database Lab with a local, read-only SQL playground.
-- A small fictional incident dataset. No production systems or external databases are connected.
+- A local, read-only SQL playground backed by fictional incident data.
 - Responsive interface designed for desktop and smaller screens.
 
 ## Run locally
@@ -45,11 +47,12 @@ Before introducing public automation execution, server-side code execution, or r
 
 ## Roadmap
 
-1. **Foundation** — 3D hub, navigation and Database Lab. *(in progress)*
+1. **Foundation** — 3D hub, controllable avatar, follow camera, navigation and Database Lab. *(in progress)*
 2. **Learning experience** — guided SQL challenges and visual explanations.
-3. **Automation Lab** — visual workflow builder using simulated events.
-4. **Incident Lab** — incident lifecycle simulations and response playbooks.
-5. **Accounts and collaboration** — only after defining the security and privacy model.
+3. **Project X-Ray** — import a repository and visualize its architecture, dependencies and execution traces.
+4. **Automation Lab** — visual workflow builder using simulated events.
+5. **Cybersecurity Lab** — authorized CTF challenges and defensive simulations.
+6. **Accounts and collaboration** — only after defining the security and privacy model.
 
 ## Project principles
 
