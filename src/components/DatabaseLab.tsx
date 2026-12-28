@@ -8,7 +8,7 @@ type Row = Record<string, string | number>;
 
 export default function DatabaseLab({ onBack }: { onBack: () => void }) {
   const [query, setQuery] = useState(starterQuery);
-  const [rows, setRows] = useState<Row[]>(incidents.filter((item) => item.status !== "Resolved").sort((a, b) => b.minutes_open - a.minutes_open));
+  const [rows, setRows] = useState<Row[]>(incidents.filter((item) => item.status !== "Resolved").sort((a, b) => Number(b.minutes_open) - Number(a.minutes_open)));
   const [message, setMessage] = useState("Query executed successfully · local demo dataset");
   const [ran, setRan] = useState(true);
 
@@ -41,12 +41,12 @@ export default function DatabaseLab({ onBack }: { onBack: () => void }) {
     const notStatusMatch = query.match(/status\s*!=\s*'([^']+)'/i);
     const priorityMatch = query.match(/priority\s*=\s*'([^']+)'/i);
     const customerMatch = query.match(/customer\s*=\s*'([^']+)'/i);
-    if (statusMatch) result = result.filter((row) => row.status.toLowerCase() === statusMatch[1].toLowerCase());
-    if (notStatusMatch) result = result.filter((row) => row.status.toLowerCase() !== notStatusMatch[1].toLowerCase());
-    if (priorityMatch) result = result.filter((row) => row.priority.toLowerCase() === priorityMatch[1].toLowerCase());
+    if (statusMatch) result = result.filter((row) => String(row.status).toLowerCase() === statusMatch[1].toLowerCase());
+    if (notStatusMatch) result = result.filter((row) => String(row.status).toLowerCase() !== notStatusMatch[1].toLowerCase());
+    if (priorityMatch) result = result.filter((row) => String(row.priority).toLowerCase() === priorityMatch[1].toLowerCase());
     if (customerMatch) result = result.filter((row) => row.customer.toLowerCase() === customerMatch[1].toLowerCase());
-    if (/order by minutes_open desc/i.test(query)) result.sort((a, b) => b.minutes_open - a.minutes_open);
-    if (/order by minutes_open asc/i.test(query)) result.sort((a, b) => a.minutes_open - b.minutes_open);
+    if (/order by minutes_open desc/i.test(query)) result.sort((a, b) => Number(b.minutes_open) - Number(a.minutes_open));
+    if (/order by minutes_open asc/i.test(query)) result.sort((a, b) => Number(a.minutes_open) - Number(b.minutes_open));
     const limitMatch = query.match(/limit\s+(\d+)/i);
     if (limitMatch) result = result.slice(0, Math.min(Number(limitMatch[1]), 100));
     const selectMatch = query.match(/select\s+([\s\S]+?)\s+from\s+/i);
