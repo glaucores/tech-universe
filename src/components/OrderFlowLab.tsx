@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { ArrowLeft, Play, RotateCcw, Terminal, Cpu, CircuitBoard, Activity } from "lucide-react";
+import { ArrowLeft, Play, Pause, StepForward, RotateCcw, Terminal, Cpu, CircuitBoard, Activity } from "lucide-react";
 import * as THREE from "three";
 
 const stages = [
@@ -55,6 +55,8 @@ function Motherboard({step,running}:{step:number;running:boolean}) {
 
 export default function OrderFlowLab({onBack}:{onBack:()=>void}) {
  const [step,setStep]=useState(-1);
+ const [selectedStep,setSelectedStep]=useState(0);
+ const nextStep=useRef(0);
  const [status,setStatus]=useState("READY");
  const [error,setError]=useState(false);
  const [logs,setLogs]=useState(["[SYSTEM] Visual execution engine ready.","[INFO] Demo order #TU-2048 loaded.","[TRACE] 4 services mapped to circuit nodes."]);
@@ -62,52 +64,71 @@ export default function OrderFlowLab({onBack}:{onBack:()=>void}) {
  useEffect(()=>()=>{if(timer.current!==null)window.clearInterval(timer.current)},[]);
  function reset(){
   if(timer.current!==null)window.clearInterval(timer.current);
-  timer.current=null;setStep(-1);setStatus("READY");
+  timer.current=null;nextStep.current=0;setStep(-1);setSelectedStep(0);setStatus("READY");
   setLogs(["[SYSTEM] Circuit reset.","[INFO] Demo order #TU-2048 ready.","[TRACE] Waiting for execution signal."]);
+ }
+ function processNextStage(){
+  const i=nextStep.current;
+  if(error&&i===1){
+   setStep(1);setSelectedStep(1);setStatus("STOPPED · STOCK ERROR");
+   setLogs(v=>[...v,"[01] API GATEWAY · validation passed","[02] INVENTORY SERVICE · lookup started","[ERROR] Item SKU-8842 unavailable.","[TRACE] Circuit interrupted. Payment module was not called."]);
+   if(timer.current!==null)window.clearInterval(timer.current);timer.current=null;return;
+  }
+  const stage=stages[i];
+  if(!stage){
+   if(timer.current!==null)window.clearInterval(timer.current);
+   timer.current=null;setStatus("COMPLETED");
+   setLogs(v=>[...v,"[SUCCESS] Shipment object created.","[TRACE] Result returned to caller. Pipeline completed in demo mode."]);
+   return;
+  }
+  setStep(i);setSelectedStep(i);
+  const payloads=["order.payload","inventory.available","payment.authorization","shipment.label"];
+  setLogs(v=>[...v,"["+String(i+1).padStart(2,"0")+"] "+stage.component+" · "+stage.name+" passed","[TRACE] "+payloads[i]+" updated.","[INSPECTOR] "+stage.component+" selected for inspection."]);
+  nextStep.current=i+1;
+  if(nextStep.current>=stages.length){
+   if(timer.current!==null)window.clearInterval(timer.current);
+   timer.current=null;setStatus("COMPLETED");
+   setLogs(v=>[...v,"[SUCCESS] Shipment object created.","[TRACE] Result returned to caller. Pipeline completed in demo mode."]);
+  }
  }
  function run(){
   if(timer.current!==null)window.clearInterval(timer.current);
-  setStep(-1);setStatus("RUNNING");setLogs(["[SYSTEM] Booting order pipeline...","[TRACE] Order #TU-2048 entered API gateway."]);
-  let i=0;
-  timer.current=window.setInterval(()=>{
-   if(error&&i===1){
-    setStep(1);setStatus("STOPPED · STOCK ERROR");
-    setLogs(v=>[...v,"[01] API GATEWAY · validation passed","[02] INVENTORY SERVICE · lookup started","[ERROR] Item SKU-8842 unavailable.","[TRACE] Circuit interrupted. Payment module was not called."]);
-    if(timer.current!==null)window.clearInterval(timer.current);timer.current=null;return;
-   }
-   const stage = stages[i];
-   if (!stage) {
-    if (timer.current !== null) window.clearInterval(timer.current);
-    timer.current = null;
-    setStatus("COMPLETED");
-    setLogs(v=>[...v,"[SUCCESS] Shipment object created.","[TRACE] Result returned to caller. Pipeline completed in demo mode."]);
-    return;
-   }
-   setStep(i);
-   const payloads = ["order.payload","inventory.available","payment.authorization","shipment.label"];
-   setLogs(v=>[...v,"["+String(i+1).padStart(2,"0")+"] "+stage.component+" · "+stage.name+" passed","[TRACE] "+payloads[i]+" updated."]);
-   i++;
-   if(i>=stages.length){
-    setStatus("COMPLETED");
-    setLogs(v=>[...v,"[SUCCESS] Shipment object created.","[TRACE] Result returned to caller. Pipeline completed in demo mode."]);
-    if(timer.current!==null)window.clearInterval(timer.current);timer.current=null;
-   }
-  },1250);
+  if(status!=="PAUSED"&&status!=="RUNNING"){
+   nextStep.current=0;setStep(-1);setSelectedStep(0);
+   setLogs(["[SYSTEM] Booting order pipeline...","[TRACE] Order #TU-2048 entered API gateway."]);
+  }
+  setStatus("RUNNING");
+  timer.current=window.setInterval(processNextStage,1250);
  }
- const active=step<0?0:Math.min(step,3);
+ function pause(){
+  if(timer.current!==null)window.clearInterval(timer.current);
+  timer.current=null;setStatus("PAUSED");
+  setLogs(v=>[...v,"[SYSTEM] Execution paused by user."]);
+ }
+ function stepForward(){
+  if(timer.current!==null)window.clearInterval(timer.current);
+  timer.current=null;
+  if(status!=="PAUSED"&&status!=="RUNNING"&&status!=="READY"){
+   nextStep.current=0;setStep(-1);
+  }
+  setStatus("PAUSED");
+  processNextStage();
+  setStatus(current=>current==="COMPLETED"||current.startsWith("STOPPED")?current:"PAUSED");
+ }
+ const active=Math.max(0,Math.min(selectedStep,3));
  const statusClass=status==="RUNNING"?"running":status==="COMPLETED"?"done":status.startsWith("STOPPED")?"error":"";
  return <section className="lab-view orderflow-view">
   <div className="lab-topline"><button className="back-button" onClick={onBack}><ArrowLeft size={13}/> BACK TO YOUR HQ</button><span className="lab-breadcrumb">YOUR HQ / ORDER FLOW / LIVE SIMULATION</span><span className="read-only">LOCAL DEMO</span></div>
   <div className="lab-heading"><div><div className="eyebrow">LAB 02 · SOFTWARE X-RAY</div><h1>Order Flow <span>Simulator</span></h1><p>Explore the internal path of a program as data travels between services.</p></div><div className="lab-stat"><strong>04</strong><span>CONNECTED MODULES</span></div></div>
-  <div className="flow-toolbar"><div><i className={"flow-status "+statusClass}/>{status}</div><label className="error-toggle"><input type="checkbox" checked={error} onChange={e=>{setError(e.target.checked);reset()}}/> Simulate stock error</label><button className="reset-button" onClick={reset}><RotateCcw size={13}/> RESET</button><button className="run-button" onClick={run} disabled={status==="RUNNING"}><Play size={14} fill="currentColor"/> RUN PROGRAM</button></div>
+  <div className="flow-toolbar"><div><i className={"flow-status "+statusClass}/>{status}</div><label className="error-toggle"><input type="checkbox" checked={error} onChange={e=>{setError(e.target.checked);reset()}}/> Simulate stock error</label><button className="reset-button" onClick={reset}><RotateCcw size={13}/> RESET</button>{status==="RUNNING"?<button className="reset-button" onClick={pause}><Pause size={13}/> PAUSE</button>:<button className="reset-button" onClick={run} disabled={status==="COMPLETED"||status.startsWith("STOPPED")}><Play size={13} fill="currentColor"/> {status==="PAUSED"?"RESUME":"RUN"}</button>}<button className="reset-button" onClick={stepForward} disabled={status==="COMPLETED"||status.startsWith("STOPPED")}><StepForward size={13}/> STEP</button></div>
   <div className="flow-visual">
    <div className="flow-visual-title"><span><CircuitBoard size={13}/> MOTHERBOARD VIEW · LIVE DATA ROUTE</span><span>ORDER #TU-2048 · SIMULATED SIGNAL</span></div>
    <div className="flow-canvas"><Canvas camera={{position:[0,7.8,10.8],fov:42}} dpr={[1,1.5]} gl={{antialias:true,alpha:false}} fallback={<div className="canvas-fallback">3D rendering is unavailable in this browser. The execution trace below remains available.</div>}><Motherboard step={step} running={status==="RUNNING"}/></Canvas></div>
-   <div className="flow-stations">{stages.map((s,i)=><div key={s.name} className={"flow-station "+(step===i?"active":step>i?"complete":"")}><b>0{i+1} · {s.short}</b><strong>{s.name}</strong><span>{step>i?"COMPLETED":step===i?(status==="RUNNING"?"EXECUTING":"REACHED"):"STANDBY"}</span></div>)}</div>
+   <div className="flow-stations">{stages.map((s,i)=><button type="button" key={s.name} onClick={()=>setSelectedStep(i)} className={"flow-station "+(selectedStep===i?"inspecting ":"")+(step===i?"active":step>i?"complete":"")}><b>0{i+1} · {s.short}</b><strong>{s.name}</strong><span>{step>i?"COMPLETED":step===i?(status==="RUNNING"?"EXECUTING":"REACHED"):"STANDBY"}</span><em>INSPECT</em></button>)}</div>
   </div>
   <div className="flow-inspector">
    <div className="inspector-heading"><span><Activity size={14}/> EXECUTION INSPECTOR</span><span>{status==="COMPLETED"?"ALL MODULES VISITED":status==="RUNNING"?"TRACE IN PROGRESS":"SELECTED MODULE · 0"+(active+1)}</span></div>
-   <div className="inspector-body"><div className="module-detail"><div className="module-icon"><Cpu size={21}/></div><div><small>ACTIVE COMPONENT</small><strong>{stages[active].component}</strong><p>{stages[active].detail}</p></div></div><div className="data-detail"><small>DATA IN TRANSIT</small><code>{["order.payload → validation.result","order.items → inventory.availability","order.total → payment.authorization","order → shipment.label"][active]}</code><small>EXECUTION STATE</small><strong>{status==="RUNNING"?"PROCESSING":status==="COMPLETED"?"SUCCESS":status.startsWith("STOPPED")&&active===1?"BLOCKED":step>=active?"PASSED":"WAITING"}</strong></div></div>
+   <div className="inspector-body"><div className="module-detail"><div className="module-icon"><Cpu size={21}/></div><div><small>ACTIVE COMPONENT</small><strong>{stages[active].component}</strong><p>{stages[active].detail}</p></div></div><div className="data-detail"><small>DATA IN TRANSIT</small><code>{["order.payload → validation.result","order.items → inventory.availability","order.total → payment.authorization","order → shipment.label"][active]}</code><small>EXECUTION STATE</small><strong>{status==="RUNNING"&&step===active?"PROCESSING":status==="COMPLETED"?"SUCCESS":status.startsWith("STOPPED")&&active===1?"BLOCKED":step>=active?"PASSED":status==="PAUSED"?"PAUSED":"WAITING"}</strong></div></div>
   </div>
   <div className="flow-lower"><div className="flow-code"><div className="editor-title"><span><Terminal size={14}/> SOURCE CODE · TYPESCRIPT</span><span>LINE 0{active+1} / 04</span></div>{stages.map((s,i)=><div key={s.name} className={"code-line "+(active===i&&status==="RUNNING"?"code-active":"")}><span>0{i+1}</span><code>{s.code}</code></div>)}<p className="code-explain">{stages[active].detail}</p></div><div className="flow-logs"><div className="editor-title"><span><Terminal size={14}/> SYSTEM TRACE</span><span>{logs.length} EVENTS</span></div><div className="log-list">{logs.map((l,i)=><div key={i} className={l.includes("ERROR")?"log-error":l.includes("SUCCESS")?"log-success":""}>{l}</div>)}</div></div></div>
   <div className="flow-disclaimer">Simulação local e determinística. A motherboard representa visualmente o caminho dos dados; nenhum stock, pagamento, API ou transportadora real é contactado.</div>
