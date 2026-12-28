@@ -35,10 +35,48 @@ function Portal({ portal, onEnter }: { portal: PortalConfig; onEnter: () => void
       </mesh>
       <pointLight position={[0, 1.2, 0.5]} color={color} intensity={portal.enabled ? 2 : 0.7} distance={4} />
       <Html position={[0, 2.2, 0]} center distanceFactor={8}>
-        <button className={`portal-label ${portal.enabled ? "" : "portal-disabled"}`} onClick={onEnter}>
+        <button className={`portal-label ${portal.enabled ? "" : "portal-disabled"}`} onClick={onEnter} disabled={!portal.enabled}>
           {portal.label}<span>{portal.enabled ? "ENTER LAB ↗" : "IN DEVELOPMENT"}</span>
         </button>
       </Html>
+    </group>
+  );
+}
+
+function CityBlock({ position, size, accent }: { position: [number, number, number]; size: [number, number, number]; accent: string }) {
+  return (
+    <group position={position}>
+      <mesh position={[0, size[1] / 2, 0]} castShadow receiveShadow>
+        <boxGeometry args={size} />
+        <meshStandardMaterial color="#111f32" metalness={0.65} roughness={0.32} />
+      </mesh>
+      <mesh position={[0, size[1] + 0.015, 0]}>
+        <boxGeometry args={[size[0] * 0.82, 0.035, size[2] * 0.82]} />
+        <meshBasicMaterial color={accent} />
+      </mesh>
+      {Array.from({ length: 3 }).map((_, index) => (
+        <mesh key={index} position={[0, 0.45 + index * 0.55, size[2] / 2 + 0.012]}>
+          <boxGeometry args={[size[0] * 0.62, 0.055, 0.025]} />
+          <meshBasicMaterial color={accent} transparent opacity={0.72} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function Walkway({ position, rotation = 0 }: { position: [number, number, number]; rotation?: number }) {
+  return (
+    <group position={position} rotation={[0, rotation, 0]}>
+      <mesh position={[0, -0.015, 0]}>
+        <boxGeometry args={[1.15, 0.035, 5.2]} />
+        <meshStandardMaterial color="#14263a" metalness={0.55} roughness={0.4} />
+      </mesh>
+      {[-0.48, 0.48].map((x) => (
+        <mesh key={x} position={[x, 0.012, 0]}>
+          <boxGeometry args={[0.025, 0.025, 5]} />
+          <meshBasicMaterial color="#3b9c9b" />
+        </mesh>
+      ))}
     </group>
   );
 }
@@ -130,12 +168,19 @@ export default function World({ onEnterLab }: { onEnterLab: () => void }) {
           <planeGeometry args={[24, 24]} />
           <meshStandardMaterial color="#0b1322" metalness={0.45} roughness={0.65} />
         </mesh>
+        <Walkway position={[-3, 0.02, 2.1]} rotation={0} />
+        <Walkway position={[0, 0.02, 2.1]} rotation={0} />
+        <Walkway position={[3, 0.02, 2.1]} rotation={0} />
+        <CityBlock position={[-7.2, 0, -2.4]} size={[2.1, 3.6, 2.1]} accent="#397f91" />
+        <CityBlock position={[-6.2, 0, 3.5]} size={[1.3, 2.3, 1.5]} accent="#397f91" />
+        <CityBlock position={[7.2, 0, -2.4]} size={[2.1, 4.5, 2.1]} accent="#8c6fc0" />
+        <CityBlock position={[6.3, 0, 3.7]} size={[1.4, 2.8, 1.5]} accent="#8c6fc0" />
         {portals.map((portal) => (
           <Portal key={portal.id} portal={portal} onEnter={portal.enabled ? onEnterLab : () => undefined} />
         ))}
         <Avatar onNearbyChange={setNearby} onEnter={onEnterLab} />
       </Canvas>
-      <div className="movement-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE <span>•</span> <kbd>E</kbd> ENTER PORTAL <span>•</span> MOUSE TO LOOK</div>
+      <div className="movement-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE <span>•</span> <kbd>E</kbd> ENTER PORTAL <span>•</span> CAMERA FOLLOWS AVATAR</div>
       {nearby && (
         <div className="nearby-prompt">
           <strong>{nearby.label}</strong>
