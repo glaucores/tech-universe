@@ -44,7 +44,7 @@ export default function DatabaseLab({ onBack }: { onBack: () => void }) {
     if (statusMatch) result = result.filter((row) => String(row.status).toLowerCase() === statusMatch[1].toLowerCase());
     if (notStatusMatch) result = result.filter((row) => String(row.status).toLowerCase() !== notStatusMatch[1].toLowerCase());
     if (priorityMatch) result = result.filter((row) => String(row.priority).toLowerCase() === priorityMatch[1].toLowerCase());
-    if (customerMatch) result = result.filter((row) => row.customer.toLowerCase() === customerMatch[1].toLowerCase());
+    if (customerMatch) result = result.filter((row) => String(row.customer).toLowerCase() === customerMatch[1].toLowerCase());
     if (/order by minutes_open desc/i.test(query)) result.sort((a, b) => Number(b.minutes_open) - Number(a.minutes_open));
     if (/order by minutes_open asc/i.test(query)) result.sort((a, b) => Number(a.minutes_open) - Number(b.minutes_open));
     const limitMatch = query.match(/limit\s+(\d+)/i);
