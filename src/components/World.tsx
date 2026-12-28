@@ -4,9 +4,10 @@ import { Html, Stars } from "@react-three/drei";
 import * as THREE from "three";
 
 type PortalConfig = { id:string; position:[number,number,number]; color:string; label:string; enabled:boolean };
-const portals:PortalConfig[]=[{id:"orderflow",position:[0,0,-3.2],color:"#7b5cff",label:"ORDER FLOW LAB",enabled:true}];
+const portals:PortalConfig[]=[{id:"orderflow",position:[0,0,-3.2],color:"#7b5cff",label:"ORDER FLOW LAB",enabled:true},{id:"cyber",position:[3.5,0,-5.5],color:"#ff5577",label:"CYBER DEFENSE LAB",enabled:true}];
 
-function Portal({onEnter}:{onEnter:()=>void}) {
+function Portal({onEnter,security=false}:{onEnter:()=>void;security?:boolean}) {
+ const color=security?"#ff5577":"#7b5cff",position:security?[3.5,0,-5.5] as [number,number,number]:[0,0,-3.2] as [number,number,number],label=security?"CYBER DEFENSE LAB":"ORDER FLOW LAB";
  return <group position={[0,0,-3.2]}>
   <mesh position={[0,1.15,0]}><torusGeometry args={[0.9,0.065,16,96]}/><meshStandardMaterial color="#7b5cff" emissive="#7b5cff" emissiveIntensity={3}/></mesh>
   <mesh position={[0,1.15,-0.045]}><circleGeometry args={[0.82,64]}/><meshBasicMaterial color="#7b5cff" transparent opacity={0.22}/></mesh>
@@ -47,7 +48,7 @@ function Avatar({onNearbyChange,onEnter}:{onNearbyChange:(p:PortalConfig|null)=>
   <pointLight position={[0,1.45,0.3]} color="#5fffea" intensity={1.2} distance={3}/>
  </group>;
 }
-export default function World({onEnterFlow}:{onEnterFlow:()=>void}){
+export default function World({onEnterFlow,onEnterSecurity}:{onEnterFlow:()=>void;onEnterSecurity:()=>void}){
  const [nearby,setNearby]=useState<PortalConfig|null>(null);
- return <div className="world-canvas"><Canvas camera={{position:[0,3.7,8.1],fov:48}} shadows><color attach="background" args={["#02050d"]}/><fog attach="fog" args={["#02050d",15,48]}/><ambientLight intensity={0.45}/><directionalLight position={[5,10,4]} intensity={1.1} castShadow/><Stars radius={90} depth={55} count={2200} factor={2.2} saturation={0.8} fade speed={0.8}/><TronDistrict/><Portal onEnter={onEnterFlow}/><Avatar onNearbyChange={setNearby} onEnter={onEnterFlow}/></Canvas><div className="movement-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE <span>•</span> DRAG MOUSE TO ROTATE CAMERA <span>•</span> <kbd>E</kbd> OPEN PORTAL</div>{nearby&&<div className="nearby-prompt"><strong>{nearby.label}</strong><span>Press E to open simulator</span></div>}</div>;
+ return <div className="world-canvas"><Canvas camera={{position:[0,3.7,8.1],fov:48}} shadows><color attach="background" args={["#02050d"]}/><fog attach="fog" args={["#02050d",15,48]}/><ambientLight intensity={0.45}/><directionalLight position={[5,10,4]} intensity={1.1} castShadow/><Stars radius={90} depth={55} count={2200} factor={2.2} saturation={0.8} fade speed={0.8}/><TronDistrict/><Portal onEnter={onEnterFlow}/><Portal security onEnter={onEnterSecurity}/><Avatar onNearbyChange={setNearby} onEnter={onEnterFlow}/></Canvas><div className="movement-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE <span>•</span> DRAG MOUSE TO ROTATE CAMERA <span>•</span> <kbd>E</kbd> OPEN PORTAL</div>{nearby&&<div className="nearby-prompt"><strong>{nearby.label}</strong><span>Press E to enter portal</span></div>}</div>;
 }
