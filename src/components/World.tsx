@@ -31,7 +31,8 @@ function TronDistrict(){
    <mesh position={[0,t.h/2+0.015,0]}><boxGeometry args={[1.25,0.035,1.25]}/><meshBasicMaterial color={t.color}/></mesh>
    <pointLight position={[0,0,0]} color={t.color} intensity={0.5} distance={4}/>
   </group>)}
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.015,-3.2]}><ringGeometry args={[1.25,1.32,64]}/><meshBasicMaterial color="#8b5cff"/></mesh>\n  <mesh rotation={[-Math.PI/2,0,0]} position={[3.5,0.016,-5.5]}><ringGeometry args={[1.25,1.32,64]}/><meshBasicMaterial color="#ff5577"/></mesh>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.015,-3.2]}><ringGeometry args={[1.25,1.32,64]}/><meshBasicMaterial color="#8b5cff"/></mesh> 
+  <mesh rotation={[-Math.PI/2,0,0]} position={[3.5,0.016,-5.5]}><ringGeometry args={[1.25,1.32,64]}/><meshBasicMaterial color="#ff5577"/></mesh>
  </group>;
 }
 function Avatar({onNearbyChange,onEnter}:{onNearbyChange:(p:PortalConfig|null)=>void;onEnter:(id:string)=>void}){
