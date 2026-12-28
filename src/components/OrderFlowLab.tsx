@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { ArrowLeft, Play, Pause, StepForward, RotateCcw, Terminal, Cpu, CircuitBoard, Activity } from "lucide-react";
+import { ArrowLeft, Play, Pause, StepForward, RotateCcw, Terminal, Cpu, CircuitBoard, Activity, Code2, Network, Monitor } from "lucide-react";
 import * as THREE from "three";
 
 const connections = [
@@ -60,6 +60,7 @@ function Motherboard({step,running}:{step:number;running:boolean}) {
 }
 
 export default function OrderFlowLab({onBack}:{onBack:()=>void}) {
+ const [viewMode,setViewMode]=useState<"3d"|"code"|"xray">("3d");
  const [step,setStep]=useState(-1);
  const [selectedStep,setSelectedStep]=useState(0);
  const [selectedConnection,setSelectedConnection]=useState<number|null>(null);
@@ -127,6 +128,11 @@ export default function OrderFlowLab({onBack}:{onBack:()=>void}) {
  return <section className="lab-view orderflow-view">
   <div className="lab-topline"><button className="back-button" onClick={onBack}><ArrowLeft size={13}/> BACK TO YOUR HQ</button><span className="lab-breadcrumb">YOUR HQ / ORDER FLOW / LIVE SIMULATION</span><span className="read-only">LOCAL DEMO</span></div>
   <div className="lab-heading"><div><div className="eyebrow">LAB 02 · SOFTWARE X-RAY</div><h1>Order Flow <span>Simulator</span></h1><p>Explore the internal path of a program as data travels between services.</p></div><div className="lab-stat"><strong>04</strong><span>CONNECTED MODULES</span></div></div>
+  <div className="lab-mode-switch" role="tablist" aria-label="Project view">
+   <button type="button" role="tab" aria-selected={viewMode==="3d"} className={viewMode==="3d"?"active":""} onClick={()=>setViewMode("3d")}><Monitor size={14}/> 3D UNIVERSE</button>
+   <button type="button" role="tab" aria-selected={viewMode==="code"} className={viewMode==="code"?"active":""} onClick={()=>setViewMode("code")}><Code2 size={14}/> CODE</button>
+   <button type="button" role="tab" aria-selected={viewMode==="xray"} className={viewMode==="xray"?"active":""} onClick={()=>setViewMode("xray")}><Network size={14}/> X-RAY</button>
+  </div>
   <div className="flow-toolbar"><div><i className={"flow-status "+statusClass}/>{status}</div><label className="error-toggle"><input type="checkbox" checked={error} onChange={e=>{setError(e.target.checked);reset()}}/> Simulate stock error</label><button className="reset-button" onClick={reset}><RotateCcw size={13}/> RESET</button>{status==="RUNNING"?<button className="reset-button" onClick={pause}><Pause size={13}/> PAUSE</button>:<button className="reset-button" onClick={run}><Play size={13} fill="currentColor"/> {status==="PAUSED"?"RESUME":"RUN"}</button>}<button className="reset-button" onClick={stepForward} disabled={status==="COMPLETED"||status.startsWith("STOPPED")}><StepForward size={13}/> STEP</button></div>
   <div className="flow-visual">
    <div className="flow-visual-title"><span><CircuitBoard size={13}/> MOTHERBOARD VIEW · LIVE DATA ROUTE</span><span>ORDER #TU-2048 · SIMULATED SIGNAL</span></div>
@@ -138,11 +144,11 @@ export default function OrderFlowLab({onBack}:{onBack:()=>void}) {
    <div className="connection-list">{connections.map((connection,i)=><button type="button" key={connection.label} className={"connection-card "+(selectedConnection===i?"selected":"")} onClick={()=>{setSelectedConnection(i);setSelectedStep(i);}}><span className="connection-index">0{i+1}</span><span className="connection-route"><strong>{connection.from}</strong><i>→</i><strong>{connection.to}</strong><small>{connection.label}</small></span><span className="connection-open">INSPECT ↗</span></button>)}</div>
    {selectedConnection!==null&&<div className="connection-detail"><div><small>WHY THIS CALL HAPPENS</small><p>{connections[selectedConnection].purpose}</p></div><div><small>REQUEST PAYLOAD</small><code>{connections[selectedConnection].payload}</code></div><div><small>SIMULATED RESPONSE</small><code>{connections[selectedConnection].response}</code></div></div>}
   </div>
-  <div className="flow-inspector">
+  {viewMode==="xray"&&<div className="flow-inspector">
    <div className="inspector-heading"><span><Activity size={14}/> EXECUTION INSPECTOR</span><span>{status==="COMPLETED"?"ALL MODULES VISITED":status==="RUNNING"?"TRACE IN PROGRESS":"SELECTED MODULE · 0"+(active+1)}</span></div>
    <div className="inspector-body"><div className="module-detail"><div className="module-icon"><Cpu size={21}/></div><div><small>ACTIVE COMPONENT</small><strong>{stages[active].component}</strong><p>{stages[active].detail}</p></div></div><div className="data-detail"><small>DATA IN TRANSIT</small><code>{["order.payload → validation.result","order.items → inventory.availability","order.total → payment.authorization","order → shipment.label"][active]}</code><small>EXECUTION STATE</small><strong>{status==="RUNNING"&&step===active?"PROCESSING":status==="COMPLETED"?"SUCCESS":status.startsWith("STOPPED")&&active===1?"BLOCKED":step>=active?"PASSED":status==="PAUSED"?"PAUSED":"WAITING"}</strong></div></div>
   </div>
-  <div className="flow-lower"><div className="flow-code"><div className="editor-title"><span><Terminal size={14}/> SOURCE CODE · TYPESCRIPT</span><span>LINE 0{active+1} / 04</span></div>{stages.map((s,i)=><div key={s.name} className={"code-line "+(active===i&&status==="RUNNING"?"code-active":"")}><span>0{i+1}</span><code>{s.code}</code></div>)}<p className="code-explain">{stages[active].detail}</p></div><div className="flow-logs"><div className="editor-title"><span><Terminal size={14}/> SYSTEM TRACE</span><span>{logs.length} EVENTS</span></div><div className="log-list">{logs.map((l,i)=><div key={i} className={l.includes("ERROR")?"log-error":l.includes("SUCCESS")?"log-success":""}>{l}</div>)}</div></div></div>
-  <div className="flow-disclaimer">Simulação local e determinística. A motherboard representa visualmente o caminho dos dados; nenhum stock, pagamento, API ou transportadora real é contactado.</div>
+  {viewMode==="code"&&<div className="code-workbench"><div className="code-workbench-files"><div className="editor-title"><span><Code2 size={14}/> PROJECT FILES</span></div><div className="file-entry selected">▸ src</div><div className="file-entry indent">↳ orderFlow.ts</div><div className="file-entry indent">↳ inventory.ts</div><div className="file-entry indent">↳ payments.ts</div><div className="file-entry indent">↳ shipping.ts</div><div className="file-entry">▸ tests</div><div className="file-entry">▸ README.md</div><div className="editor-title terminal-label"><span><Terminal size={14}/> TERMINAL</span></div><div className="terminal-output">{logs.slice(-6).map((line,i)=><div key={i}>{line}</div>)}</div></div><div className="code-workbench-editor"><div className="editor-title"><span><Code2 size={14}/> ORDERFLOW.TS</span><span>TYPESCRIPT · DEMO</span></div><div className="code-source">{stages.map((stage,i)=><div key={stage.name} className={"code-source-line "+(active===i?"selected":"")}><span>{String(i+1).padStart(2,"0")}</span><code>{stage.code}</code></div>)}</div><div className="code-explain">{stages[active].detail}</div></div></div>}\n  {viewMode==="xray"&&<div className="flow-inspector"><div className="editor-title"><span><Terminal size={14}/> SOURCE CODE · TYPESCRIPT</span><span>LINE 0{active+1} / 04</span></div>{stages.map((s,i)=><div key={s.name} className={"code-line "+(active===i&&status==="RUNNING"?"code-active":"")}><span>0{i+1}</span><code>{s.code}</code></div>)}<p className="code-explain">{stages[active].detail}</p></div><div className="flow-logs"><div className="editor-title"><span><Terminal size={14}/> SYSTEM TRACE</span><span>{logs.length} EVENTS</span></div><div className="log-list">{logs.map((l,i)=><div key={i} className={l.includes("ERROR")?"log-error":l.includes("SUCCESS")?"log-success":""}>{l}</div>)}</div></div></div>
+  }\n  <div className="flow-disclaimer">Simulação local e determinística. A motherboard representa visualmente o caminho dos dados; nenhum stock, pagamento, API ou transportadora real é contactado.</div>
  </section>;
 }
