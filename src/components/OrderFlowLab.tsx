@@ -1,7 +1,106 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { ArrowLeft, Play, RotateCcw, Terminal } from "lucide-react";
+import { ArrowLeft, Play, RotateCcw, Terminal, Cpu, CircuitBoard, Activity } from "lucide-react";
 import * as THREE from "three";
-const stages=[{name:"Validate order",code:"if (!order.id || !order.items.length) throw Error('Invalid order');",detail:"Check order fields and identifier.",x:-4.2},{name:"Check inventory",code:"const available = inventory.hasAll(order.items);",detail:"Confirm all requested items are available.",x:-1.4},{name:"Process payment",code:"const payment = await payments.authorize(order.total);",detail:"Authorize the payment transaction.",x:1.4},{name:"Prepare shipment",code:"const shipment = shipping.createLabel(order);",detail:"Create the package and shipping label.",x:4.2}];
-function Scene({step}:{step:number}){const parcel=useRef<THREE.Mesh>(null);useFrame((_,d)=>{if(parcel.current)parcel.current.position.x=THREE.MathUtils.damp(parcel.current.position.x,step<0?-4.2:stages[Math.min(step,3)].x,5,d)});return <><color attach="background" args={["#08111e"]}/><ambientLight intensity={1}/><directionalLight position={[2,7,5]} intensity={1.5}/><gridHelper args={[13,26,"#24435a","#14283b"]} position={[0,-.04,0]}/>{stages.map((s,i)=><group key={s.name} position={[s.x,0,0]}><mesh position={[0,.4,0]}><boxGeometry args={[1.6,.8,1.2]}/><meshStandardMaterial color={step===i?"#185b61":step>i?"#173c3d":"#18283c"} emissive={step===i?"#24c9b6":"#000"} emissiveIntensity={.5}/></mesh><mesh position={[0,.83,0]}><boxGeometry args={[1.25,.05,.9]}/><meshBasicMaterial color={step>=i?"#69f1d9":"#45617b"}/></mesh></group>)}<mesh ref={parcel} position={[-4.2,.65,0]}><boxGeometry args={[.45,.45,.45]}/><meshStandardMaterial color="#f2c879"/></mesh></>}
-export default function OrderFlowLab({onBack}:{onBack:()=>void}){const [step,setStep]=useState(-1);const [status,setStatus]=useState("READY");const [error,setError]=useState(false);const [logs,setLogs]=useState(["[SYSTEM] Simulator ready.","[INFO] Demo order #TU-2048 loaded."]);const timer=useRef<number|null>(null);useEffect(()=>()=>{if(timer.current)clearInterval(timer.current)},[]);function reset(){if(timer.current)clearInterval(timer.current);setStep(-1);setStatus("READY");setLogs(["[SYSTEM] Reset complete.","[INFO] Demo order #TU-2048 ready."])}function run(){reset();setStatus("RUNNING");setLogs(["[SYSTEM] Starting order #TU-2048..."]);let i=0;timer.current=window.setInterval(()=>{if(error&&i===1){setStep(1);setStatus("STOPPED · STOCK ERROR");setLogs(v=>[...v,"[STEP 1] Validate order: OK","[ERROR] Inventory check failed: item out of stock.","[TRACE] Payment was not requested."]);if(timer.current)clearInterval(timer.current);return}setStep(i);setLogs(v=>[...v,`[STEP ${i}] ${stages[i].name}: completed`]);i++;if(i===4){setStatus("COMPLETED");setLogs(v=>[...v,"[SUCCESS] Shipment created. Order completed."]);if(timer.current)clearInterval(timer.current)}},1100)}const active=step<0?0:Math.min(step,3);return <section className="lab-view orderflow-view"><div className="lab-topline"><button className="back-button" onClick={onBack}><ArrowLeft size={13}/> BACK TO YOUR HQ</button><span className="lab-breadcrumb">YOUR HQ / ORDER FLOW / LIVE SIMULATION</span><span className="read-only">DEMO PROGRAM</span></div><div className="lab-heading"><div><div className="eyebrow">LAB 02 · PROGRAM VISUALIZATION</div><h1>Order Flow <span>Simulator</span></h1><p>A small program made visible. Follow the order as code processes it.</p></div><div className="lab-stat"><strong>04</strong><span>EXECUTION STAGES</span></div></div><div className="flow-toolbar"><div><i className={`flow-status ${status==="RUNNING"?"running":status==="COMPLETED"?"done":status.startsWith("STOPPED")?"error":""}`}/>{status}</div><label className="error-toggle"><input type="checkbox" checked={error} onChange={e=>{setError(e.target.checked);reset()}}/> Simulate stock error</label><button className="reset-button" onClick={reset}><RotateCcw size={13}/> RESET</button><button className="run-button" onClick={run} disabled={status==="RUNNING"}><Play size={14} fill="currentColor"/> RUN PROGRAM</button></div><div className="flow-visual"><div className="flow-visual-title"><span>3D EXECUTION MAP</span><span>ORDER #TU-2048 · LOCAL SIMULATION</span></div><div className="flow-canvas"><Canvas camera={{position:[0,6.7,10.5],fov:42}}><Scene step={step}/></Canvas></div><div className="flow-stations">{stages.map((s,i)=><div key={s.name} className={`flow-station ${step===i?"active":step>i?"complete":""}`}><b>0{i+1}</b><strong>{s.name}</strong><span>{step>i?"COMPLETED":step===i?"EXECUTING":"WAITING"}</span></div>)}</div></div><div className="flow-lower"><div className="flow-code"><div className="editor-title"><span><Terminal size={14}/> SOURCE CODE · TYPESCRIPT</span><span>DEMO</span></div>{stages.map((s,i)=><div key={s.name} className={`code-line ${active===i&&status==="RUNNING"?"code-active":""}`}><span>0{i+1}</span><code>{s.code}</code></div>)}<p className="code-explain">{stages[active].detail}</p></div><div className="flow-logs"><div className="editor-title"><span><Terminal size={14}/> EXECUTION LOG</span><span>{logs.length} EVENTS</span></div><div className="log-list">{logs.map((l,i)=><div key={i} className={l.includes("ERROR")?"log-error":l.includes("SUCCESS")?"log-success":""}>{l}</div>)}</div></div></div><div className="flow-disclaimer">Demo local e determinística: representa um fluxo predefinido, sem ligação a stock, pagamentos ou transportadoras reais.</div></section>}
+
+const stages = [
+ {name:"Validate order",short:"INPUT GATE",code:"if (!order.id || !order.items.length) throw Error('Invalid order');",detail:"The API receives the order and checks its identifier, item list and required fields before allowing the process to continue.",component:"API GATEWAY",x:-4.2},
+ {name:"Check inventory",short:"STOCK BUS",code:"const available = inventory.hasAll(order.items);",detail:"The inventory service checks product availability. If an item is missing, the flow stops here and payment is never requested.",component:"INVENTORY SERVICE",x:-1.4},
+ {name:"Process payment",short:"PAYMENT CORE",code:"const payment = await payments.authorize(order.total);",detail:"The payment module requests authorization for the order total. This is simulated; no bank or payment provider is contacted.",component:"PAYMENT MODULE",x:1.4},
+ {name:"Prepare shipment",short:"OUTPUT PORT",code:"const shipment = shipping.createLabel(order);",detail:"The shipping module creates a simulated shipment object and label, then returns the completed result to the caller.",component:"SHIPPING SERVICE",x:4.2}
+];
+
+function Motherboard({step,running}:{step:number;running:boolean}) {
+ const packet=useRef<THREE.Mesh>(null);
+ const routes=useMemo(()=>[
+  new THREE.CatmullRomCurve3([new THREE.Vector3(-4.2,.22,0),new THREE.Vector3(-3.2,.22,-1.1),new THREE.Vector3(-1.4,.22,-1.1)]),
+  new THREE.CatmullRomCurve3([new THREE.Vector3(-1.4,.22,0),new THREE.Vector3(-.5,.22,1.1),new THREE.Vector3(1.4,.22,1.1)]),
+  new THREE.CatmullRomCurve3([new THREE.Vector3(1.4,.22,0),new THREE.Vector3(2.5,.22,-1.1),new THREE.Vector3(4.2,.22,-1.1)])
+ ],[]);
+ useFrame((state)=>{
+  if(!packet.current)return;
+  const segment=step<0?0:Math.min(step,2);
+  const progress=running?(state.clock.elapsedTime*.65)%1:(step<0?0:.98);
+  const p=routes[segment].getPoint(progress);
+  packet.current.position.set(p.x,p.y+.13,p.z);
+ });
+ return <>
+  <color attach="background" args={["#050b14"]}/>
+  <fog attach="fog" args={["#050b14",12,24]}/>
+  <ambientLight intensity={1.15}/>
+  <directionalLight position={[3,8,5]} intensity={1.8}/>
+  <pointLight position={[0,3,0]} color="#43d9c4" intensity={1.5} distance={12}/>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.18,0]}><planeGeometry args={[12,6]}/><meshStandardMaterial color="#0b1b25" metalness={.35} roughness={.72}/></mesh>
+  <gridHelper args={[12,48,"#163b4b","#102b39"]} position={[0,-.16,0]}/>
+  {routes.map((route,i)=><mesh key={i}><tubeGeometry args={[route,48,.035,8,false]}/><meshStandardMaterial color={step>=i?"#4de5c8":"#24546a"} emissive={step>=i?"#20b99f":"#123044"} emissiveIntensity={step>=i?1.8:.6}/></mesh>)}
+  {stages.map((s,i)=>{
+   const active=step===i&&running,complete=step>i||(step===i&&!running&&step===3);
+   const color=active?"#62f2d5":complete?"#52c99d":"#46627b";
+   return <group key={s.name} position={[s.x,0,0]}>
+    <mesh position={[0,.05,0]}><boxGeometry args={[1.45,.28,1.25]}/><meshStandardMaterial color="#142d3c" metalness={.7} roughness={.3}/></mesh>
+    <mesh position={[0,.27,0]}><boxGeometry args={[1.05,.22,.85]}/><meshStandardMaterial color={active?"#176b68":complete?"#17483f":"#1c3448"} emissive={color} emissiveIntensity={active?1.4:.35}/></mesh>
+    <mesh position={[0,.39,0]}><boxGeometry args={[.62,.035,.48]}/><meshBasicMaterial color={color}/></mesh>
+    <pointLight position={[0,.7,0]} color={color} intensity={active?1.2:.25} distance={2.2}/>
+   </group>;
+  })}
+  <group position={[0,0,0]}>
+   <mesh position={[0,.03,0]}><boxGeometry args={[1.15,.22,1.05]}/><meshStandardMaterial color="#172d42" metalness={.8} roughness={.25}/></mesh>
+   <mesh position={[0,.18,0]}><boxGeometry args={[.78,.16,.7]}/><meshStandardMaterial color="#152238" emissive="#254b69" emissiveIntensity={.5}/></mesh>
+   <mesh position={[0,.27,0]}><boxGeometry args={[.52,.025,.44]}/><meshBasicMaterial color="#8b9cff"/></mesh>
+   <pointLight position={[0,.8,0]} color="#8296ff" intensity={1.1} distance={3}/>
+  </group>
+  <mesh ref={packet} position={[-4.2,.4,0]}><octahedronGeometry args={[.16,1]}/><meshStandardMaterial color="#fff0a8" emissive="#ffbd58" emissiveIntensity={2.5}/></mesh>
+ </>;
+}
+
+export default function OrderFlowLab({onBack}:{onBack:()=>void}) {
+ const [step,setStep]=useState(-1);
+ const [status,setStatus]=useState("READY");
+ const [error,setError]=useState(false);
+ const [logs,setLogs]=useState(["[SYSTEM] Visual execution engine ready.","[INFO] Demo order #TU-2048 loaded.","[TRACE] 4 services mapped to circuit nodes."]);
+ const timer=useRef<number|null>(null);
+ useEffect(()=>()=>{if(timer.current!==null)window.clearInterval(timer.current)},[]);
+ function reset(){
+  if(timer.current!==null)window.clearInterval(timer.current);
+  timer.current=null;setStep(-1);setStatus("READY");
+  setLogs(["[SYSTEM] Circuit reset.","[INFO] Demo order #TU-2048 ready.","[TRACE] Waiting for execution signal."]);
+ }
+ function run(){
+  if(timer.current!==null)window.clearInterval(timer.current);
+  setStep(-1);setStatus("RUNNING");setLogs(["[SYSTEM] Booting order pipeline...","[TRACE] Order #TU-2048 entered API gateway."]);
+  let i=0;
+  timer.current=window.setInterval(()=>{
+   if(error&&i===1){
+    setStep(1);setStatus("STOPPED · STOCK ERROR");
+    setLogs(v=>[...v,"[01] API GATEWAY · validation passed","[02] INVENTORY SERVICE · lookup started","[ERROR] Item SKU-8842 unavailable.","[TRACE] Circuit interrupted. Payment module was not called."]);
+    if(timer.current!==null)window.clearInterval(timer.current);timer.current=null;return;
+   }
+   setStep(i);
+   setLogs(v=>[...v,"["+String(i+1).padStart(2,"0")+"] "+stages[i].component+" · "+stages[i].name+" passed","[TRACE] "+["order.payload","inventory.available","payment.authorization","shipment.label"][i]+" updated."]);
+   i++;
+   if(i===4){
+    setStatus("COMPLETED");
+    setLogs(v=>[...v,"[SUCCESS] Shipment object created.","[TRACE] Result returned to caller. Pipeline completed in demo mode."]);
+    if(timer.current!==null)window.clearInterval(timer.current);timer.current=null;
+   }
+  },1250);
+ }
+ const active=step<0?0:Math.min(step,3);
+ const statusClass=status==="RUNNING"?"running":status==="COMPLETED"?"done":status.startsWith("STOPPED")?"error":"";
+ return <section className="lab-view orderflow-view">
+  <div className="lab-topline"><button className="back-button" onClick={onBack}><ArrowLeft size={13}/> BACK TO YOUR HQ</button><span className="lab-breadcrumb">YOUR HQ / ORDER FLOW / LIVE SIMULATION</span><span className="read-only">LOCAL DEMO</span></div>
+  <div className="lab-heading"><div><div className="eyebrow">LAB 02 · SOFTWARE X-RAY</div><h1>Order Flow <span>Simulator</span></h1><p>Explore the internal path of a program as data travels between services.</p></div><div className="lab-stat"><strong>04</strong><span>CONNECTED MODULES</span></div></div>
+  <div className="flow-toolbar"><div><i className={"flow-status "+statusClass}/>{status}</div><label className="error-toggle"><input type="checkbox" checked={error} onChange={e=>{setError(e.target.checked);reset()}}/> Simulate stock error</label><button className="reset-button" onClick={reset}><RotateCcw size={13}/> RESET</button><button className="run-button" onClick={run} disabled={status==="RUNNING"}><Play size={14} fill="currentColor"/> RUN PROGRAM</button></div>
+  <div className="flow-visual">
+   <div className="flow-visual-title"><span><CircuitBoard size={13}/> MOTHERBOARD VIEW · LIVE DATA ROUTE</span><span>ORDER #TU-2048 · SIMULATED SIGNAL</span></div>
+   <div className="flow-canvas"><Canvas camera={{position:[0,7.8,10.8],fov:42}} dpr={[1,1.5]} gl={{antialias:true,alpha:false}} fallback={<div className="canvas-fallback">3D rendering is unavailable in this browser. The execution trace below remains available.</div>}><Motherboard step={step} running={status==="RUNNING"}/></Canvas></div>
+   <div className="flow-stations">{stages.map((s,i)=><div key={s.name} className={"flow-station "+(step===i?"active":step>i?"complete":"")}><b>0{i+1} · {s.short}</b><strong>{s.name}</strong><span>{step>i?"COMPLETED":step===i?(status==="RUNNING"?"EXECUTING":"REACHED"):"STANDBY"}</span></div>)}</div>
+  </div>
+  <div className="flow-inspector">
+   <div className="inspector-heading"><span><Activity size={14}/> EXECUTION INSPECTOR</span><span>{status==="COMPLETED"?"ALL MODULES VISITED":status==="RUNNING"?"TRACE IN PROGRESS":"SELECTED MODULE · 0"+(active+1)}</span></div>
+   <div className="inspector-body"><div className="module-detail"><div className="module-icon"><Cpu size={21}/></div><div><small>ACTIVE COMPONENT</small><strong>{stages[active].component}</strong><p>{stages[active].detail}</p></div></div><div className="data-detail"><small>DATA IN TRANSIT</small><code>{["order.payload → validation.result","order.items → inventory.availability","order.total → payment.authorization","order → shipment.label"][active]}</code><small>EXECUTION STATE</small><strong>{status==="RUNNING"?"PROCESSING":status==="COMPLETED"?"SUCCESS":status.startsWith("STOPPED")&&active===1?"BLOCKED":step>=active?"PASSED":"WAITING"}</strong></div></div>
+  </div>
+  <div className="flow-lower"><div className="flow-code"><div className="editor-title"><span><Terminal size={14}/> SOURCE CODE · TYPESCRIPT</span><span>LINE 0{active+1} / 04</span></div>{stages.map((s,i)=><div key={s.name} className={"code-line "+(active===i&&status==="RUNNING"?"code-active":"")}><span>0{i+1}</span><code>{s.code}</code></div>)}<p className="code-explain">{stages[active].detail}</p></div><div className="flow-logs"><div className="editor-title"><span><Terminal size={14}/> SYSTEM TRACE</span><span>{logs.length} EVENTS</span></div><div className="log-list">{logs.map((l,i)=><div key={i} className={l.includes("ERROR")?"log-error":l.includes("SUCCESS")?"log-success":""}>{l}</div>)}</div></div></div>
+  <div className="flow-disclaimer">Simulação local e determinística. A motherboard representa visualmente o caminho dos dados; nenhum stock, pagamento, API ou transportadora real é contactado.</div>
+ </section>;
+}
