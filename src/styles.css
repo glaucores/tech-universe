@@ -126,3 +126,66 @@
 .module-inspection>button:last-child{margin-top:11px;padding:8px 10px;border:1px solid #397f78;border-radius:4px;background:#10312f;color:#8cf3df;font:8px "DM Mono",monospace;cursor:pointer}
 .inspection-close{position:absolute;right:9px;top:7px;border:0;background:transparent;color:#9bb2c4;font-size:19px;cursor:pointer}
 @media(max-width:760px){.orderflow-view .wall-view .flow-canvas{height:470px;min-height:390px}.avatar-help{font-size:7px;flex-wrap:wrap}.module-inspection{top:54px;right:8px;width:min(290px,calc(100% - 16px))}}
+
+/* Cyber Defense Lab — SOC mission interface */
+.cyber-view .lab-heading{margin-bottom:20px}
+.cyber-mission-banner{display:flex;align-items:center;gap:15px;padding:17px;border:1px solid #663b43;border-radius:9px;background:linear-gradient(100deg,rgba(111,38,53,.22),rgba(17,24,39,.8));margin-bottom:14px}
+.cyber-mission-icon{width:44px;height:44px;display:grid;place-items:center;border:1px solid #a34c5b;border-radius:9px;background:rgba(193,64,83,.12);color:#ff9eaa;flex-shrink:0}
+.cyber-mission-banner>div:nth-child(2){min-width:0}
+.cyber-mission-banner small{display:block;color:#ff9eaa;font:8px "DM Mono",monospace;letter-spacing:1px;margin-bottom:5px}
+.cyber-mission-banner strong{font-size:13px;color:#f1f5fb}
+.cyber-mission-banner p{margin:5px 0 0;color:#9aaabd;font-size:10px}
+.severity-pill{margin-left:auto;white-space:nowrap;padding:7px 9px;border:1px solid #874754;border-radius:4px;color:#ff9eaa;font:8px "DM Mono",monospace}
+.cyber-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.cyber-panel{border:1px solid #26384d;border-radius:9px;background:#0b1421;overflow:hidden;min-width:0}
+.cyber-panel-head{height:43px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #203148;color:#a8bed0;font:9px "DM Mono",monospace;letter-spacing:.6px}
+.cyber-panel-head>span{display:flex;align-items:center;gap:8px;color:#8ce9d8}
+.cyber-panel-head small{color:#607991;font:8px "DM Mono",monospace}
+.cyber-metrics{display:grid;grid-template-columns:repeat(3,1fr);padding:15px 12px;border-bottom:1px solid #1d2e42}
+.cyber-metrics>div{display:flex;flex-direction:column;gap:5px;padding:0 10px;border-right:1px solid #22344a}
+.cyber-metrics>div:last-child{border:0}
+.cyber-metrics small{color:#71879d;font:7px "DM Mono",monospace;letter-spacing:.5px}
+.cyber-metrics strong{color:#e4f1fb;font:23px "DM Mono",monospace}
+.cyber-metrics span{color:#8197aa;font-size:8px}
+.metric-warn{color:#ffad86!important}.metric-safe{color:#80d9b8!important}
+.cyber-network{display:flex;align-items:center;justify-content:center;padding:24px 12px 19px}
+.network-node{width:112px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #31546a;border-radius:7px;background:#0d2030;color:#75dccc}
+.network-node b{font:7px "DM Mono",monospace;color:#c5dce8}
+.network-node small{font:7px "DM Mono",monospace;color:#69869b}
+.network-alert{border-color:#94515a;background:#291b29;color:#ff9eaa}
+.network-link{height:1px;width:26px;background:#3c6576;position:relative}
+.network-link i{position:absolute;width:5px;height:5px;border-radius:50%;background:#7cebd8;top:-2px;animation:cyber-pulse 1.8s infinite}
+@keyframes cyber-pulse{0%{left:0;opacity:.3}100%{left:100%;opacity:1}}
+.cyber-panel-foot{display:flex;align-items:center;gap:7px;padding:10px 13px;border-top:1px solid #1d2e42;color:#75cdb7;font:7px "DM Mono",monospace;letter-spacing:.4px}
+.cyber-panel-foot .online-dot{display:inline-block}
+.cyber-panel-foot span:nth-child(3){color:#50677e}
+.event-list{padding:5px 13px}
+.event-row{display:grid;grid-template-columns:56px 8px minmax(0,1fr) auto;align-items:start;gap:9px;padding:13px 0;border-bottom:1px solid #1c2b3d}
+.event-row:last-child{border:0}
+.event-time{color:#71889d;font:8px "DM Mono",monospace;padding-top:2px}
+.event-dot{width:7px;height:7px;border-radius:50%;margin-top:3px;background:#72d6bd}
+.event-dot.high{background:#ff8997;box-shadow:0 0 9px #ff8997}.event-dot.medium{background:#f0bb72}
+.event-row b{display:block;color:#d0dfeb;font-size:9px}
+.event-row small{display:block;color:#71869b;font:7px "DM Mono",monospace;margin-top:4px}
+.event-row p{margin:8px 0 0;color:#9aafc1;font-size:9px;line-height:1.55}
+.event-severity{font:7px "DM Mono",monospace;font-style:normal;color:#a9bacb}
+.event-severity.high{color:#ff9eaa}.event-severity.medium{color:#f0c27e}
+.cyber-text-button{border:0;background:transparent;color:#7fe4d2;font:8px "DM Mono",monospace;cursor:pointer}
+.investigation-panel{margin-top:13px}
+.investigation-copy{padding:0 15px;color:#9aadc0;font-size:10px;line-height:1.6}
+.response-options{display:grid;gap:7px;padding:0 15px 14px}
+.response-options button{display:flex;align-items:center;gap:11px;text-align:left;padding:11px;border:1px solid #2a3d53;border-radius:6px;background:#0a111d;color:#b8c8d8;font-size:10px}
+.response-options button>span{color:#6e879e;font:9px "DM Mono",monospace}
+.response-options button svg{margin-left:auto;color:#536c82}
+.response-options button.chosen{border-color:#56b9a9;background:#102a2e;color:#d9fff6}
+.response-options button.chosen svg{color:#7fe9d5}
+.cyber-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:12px 15px;border-top:1px solid #203148}
+.cyber-run,.cyber-reset{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #58c8b4;border-radius:5px;background:#63dfc7;color:#071b1a;font:8px "DM Mono",monospace;cursor:pointer}
+.cyber-run svg{transform:rotate(180deg)}
+.cyber-run:disabled{opacity:.35;cursor:not-allowed}
+.cyber-reset{background:transparent;color:#8edfcf;border-color:#376c68}
+.mission-feedback{display:flex;align-items:center;gap:7px;margin-right:auto;font-size:9px;line-height:1.5}
+.mission-feedback.success{color:#83dfb9}.mission-feedback.error{color:#ffad9e}
+.cyber-disclaimer{display:flex;align-items:center;gap:8px;padding:13px 2px;color:#6e879d;font:8px/1.5 "DM Mono",monospace}
+@media(max-width:850px){.cyber-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.cyber-mission-banner{align-items:flex-start;flex-wrap:wrap}.severity-pill{margin-left:59px}.cyber-network{padding-left:4px;padding-right:4px}.network-node{width:90px}.network-link{width:16px}.cyber-metrics>div{padding:0 5px}.cyber-metrics small{font-size:6px}.event-row{grid-template-columns:48px 7px minmax(0,1fr) auto}.cyber-panel-head{font-size:8px}}
