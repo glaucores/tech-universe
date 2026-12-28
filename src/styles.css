@@ -189,3 +189,27 @@
 .cyber-disclaimer{display:flex;align-items:center;gap:8px;padding:13px 2px;color:#6e879d;font:8px/1.5 "DM Mono",monospace}
 @media(max-width:850px){.cyber-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.cyber-mission-banner{align-items:flex-start;flex-wrap:wrap}.severity-pill{margin-left:59px}.cyber-network{padding-left:4px;padding-right:4px}.network-node{width:90px}.network-link{width:16px}.cyber-metrics>div{padding:0 5px}.cyber-metrics small{font-size:6px}.event-row{grid-template-columns:48px 7px minmax(0,1fr) auto}.cyber-panel-head{font-size:8px}}
+
+/* Immersive 3D Cyber Defense SOC */
+.cyber-world-panel{border:1px solid #3b354b;border-radius:10px;overflow:hidden;background:#080f1c;margin-bottom:14px;box-shadow:0 0 34px rgba(255,75,111,.07)}
+.cyber-world-head{height:43px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #293047;background:#0b1422;color:#ff9eae;font:9px "DM Mono",monospace;letter-spacing:.7px}
+.cyber-world-head>span{display:flex;align-items:center;gap:8px}
+.cyber-world-head small{color:#71839b;font:8px "DM Mono",monospace}
+.cyber-world-canvas{height:min(64vh,610px);min-height:440px;position:relative;background:radial-gradient(ellipse at 50% 70%,#10243a,#030914 75%)}
+.cyber-world-canvas canvas{display:block}
+.security-node-label{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 9px;border:1px solid rgba(112,205,224,.45);border-radius:4px;background:rgba(4,12,23,.9);color:#e0f8ff;font:8px "DM Mono",monospace;letter-spacing:.4px;white-space:nowrap;cursor:pointer;box-shadow:0 0 14px rgba(66,196,218,.12)}
+.security-node-label span{color:#8ba8bb;font-size:7px}
+.soc-wall-title{padding:7px 12px;border:1px solid rgba(255,85,119,.5);border-radius:4px;background:rgba(10,12,24,.9);color:#ffb0bd;font:9px "DM Mono",monospace;letter-spacing:1.5px;white-space:nowrap}
+.cyber-avatar-help{position:absolute;bottom:10px;left:10px;right:10px;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;border:1px solid rgba(65,105,135,.4);border-radius:5px;background:rgba(4,11,21,.84);color:#91a9bd;font:8px "DM Mono",monospace;letter-spacing:.5px;pointer-events:none}
+.cyber-avatar-help kbd{min-width:18px;height:18px;display:inline-grid;place-items:center;border:1px solid #405a72;border-bottom-width:2px;border-radius:3px;background:#102235;color:#e3f7ff;font:9px "DM Mono",monospace}
+.cyber-avatar-help span{color:#ff819b;padding:0 4px}
+.cyber-inspection{position:absolute;top:14px;right:14px;width:min(310px,calc(100% - 28px));padding:15px;border:1px solid #9a5368;border-radius:8px;background:rgba(6,14,26,.96);box-shadow:0 12px 35px rgba(0,0,0,.45);pointer-events:auto}
+.cyber-inspection>button{position:absolute;right:8px;top:5px;border:0;background:transparent;color:#a8bacb;font-size:20px;cursor:pointer}
+.cyber-inspection small{display:block;color:#ff91a7;font:8px "DM Mono",monospace;letter-spacing:.8px;margin-bottom:8px}
+.cyber-inspection strong{display:block;color:#e4f6ff;font:12px "DM Mono",monospace}
+.cyber-inspection p{margin:8px 0;color:#9eb3c5;font-size:10px;line-height:1.6}
+.cyber-inspection>span{color:#72cdbd;font:7px "DM Mono",monospace;letter-spacing:.5px}
+.cyber-world-foot{height:31px;display:flex;align-items:center;gap:18px;padding:0 13px;border-top:1px solid #263449;background:#08111e;color:#71899e;font:8px "DM Mono",monospace;letter-spacing:.6px}
+.cyber-world-foot span:first-child{display:flex;align-items:center;gap:7px;color:#7fe0c6}
+.cyber-world-foot i{width:6px;height:6px;border-radius:50%;background:#65e8c9;box-shadow:0 0 8px #65e8c9}
+@media(max-width:650px){.cyber-world-canvas{height:510px;min-height:430px}.cyber-world-head{font-size:7px;gap:8px}.cyber-world-head small{font-size:6px}.cyber-avatar-help{font-size:6px;gap:4px;flex-wrap:wrap}.cyber-world-foot{gap:9px;font-size:7px}.soc-wall-title{font-size:7px}}
