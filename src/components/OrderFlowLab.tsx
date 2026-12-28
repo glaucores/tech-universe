@@ -49,7 +49,7 @@ function ProjectAvatar({onInspect}:{onInspect:(index:number)=>void}) {
  </group>;
 }
 
-function Motherboard({step,running,onInspect,showRoutes,showServices}:{step:number;running:boolean;onInspect:(index:number)=>void;showRoutes:boolean;showServices:boolean}) {
+function Motherboard({step,running,onInspect,showRoutes,showServices,showTrace}:{step:number;running:boolean;onInspect:(index:number)=>void;showRoutes:boolean;showServices:boolean;showTrace:boolean}) {
  const packet=useRef<THREE.Mesh>(null);
  const routes=useMemo(()=>[
   new THREE.CatmullRomCurve3([new THREE.Vector3(-4.2,.22,0),new THREE.Vector3(-3.2,.22,-1.1),new THREE.Vector3(-1.4,.22,-1.1)]),
@@ -98,7 +98,7 @@ function Motherboard({step,running,onInspect,showRoutes,showServices}:{step:numb
    <mesh position={[.13,.42,0]}><capsuleGeometry args={[.085,.42,5,8]}/><meshStandardMaterial color="#1b3555" metalness={.7}/></mesh>
    <pointLight position={[0,1.5,.25]} color="#65f5e3" intensity={.7} distance={2.5}/>
   </group>
-  <mesh ref={packet} position={[-4.2,.4,0]}><octahedronGeometry args={[.16,1]}/><meshStandardMaterial color="#fff0a8" emissive="#ffbd58" emissiveIntensity={2.5}/></mesh>
+  {showTrace&&<mesh ref={packet} position={[-4.2,.4,0]}><octahedronGeometry args={[.16,1]}/><meshStandardMaterial color="#fff0a8" emissive="#ffbd58" emissiveIntensity={2.5}/></mesh>}
  </>;
 }
 
@@ -180,7 +180,7 @@ export default function OrderFlowLab({onBack}:{onBack:()=>void}) {
   {viewMode!=="code"&&<div className={"flow-visual "+(viewMode==="3d"?"wall-view":"xray-view")}>
    <div className="flow-visual-title"><span><CircuitBoard size={13}/> {viewMode==="3d"?"CONTROL WALL · LIVE DATA ROUTE":"X-RAY · SERVICE MAP"}</span><span>ORDER #TU-2048 · SIMULATED SIGNAL</span></div>
    {viewMode==="3d"&&<div className="project-layer-bar"><span>LAYERS</span><button className={layers.services?"selected":""} onClick={()=>setLayers(v=>({...v,services:!v.services}))}>SERVICES</button><button className={layers.routes?"selected":""} onClick={()=>setLayers(v=>({...v,routes:!v.routes}))}>DATA ROUTES</button><button className={layers.trace?"selected":""} onClick={()=>setLayers(v=>({...v,trace:!v.trace}))}>EXECUTION TRACE</button></div>}
-   <div className="flow-canvas"><Canvas camera={{position:[-5,4,9],fov:48}} dpr={[1,1.5]} gl={{antialias:true,alpha:false}} fallback={<div className="canvas-fallback">3D rendering is unavailable in this browser. The execution trace below remains available.</div>}><Motherboard step={step} running={status==="RUNNING"} onInspect={(index)=>{setSelectedStep(index);setInspectedModule(index);}} showRoutes={layers.routes} showServices={layers.services}/>{viewMode==="3d"&&<ProjectAvatar onInspect={(index)=>{setSelectedStep(index);setInspectedModule(index);}}/>}</Canvas></div>
+   <div className="flow-canvas"><Canvas camera={{position:[-5,4,9],fov:48}} dpr={[1,1.5]} gl={{antialias:true,alpha:false}} fallback={<div className="canvas-fallback">3D rendering is unavailable in this browser. The execution trace below remains available.</div>}><Motherboard step={step} running={status==="RUNNING"} onInspect={(index)=>{setSelectedStep(index);setInspectedModule(index);}} showRoutes={layers.routes} showServices={layers.services} showTrace={layers.trace}/>{viewMode==="3d"&&<ProjectAvatar onInspect={(index)=>{setSelectedStep(index);setInspectedModule(index);}}/>}</Canvas></div>
    {viewMode==="3d"&&<div className="avatar-help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE <span>·</span> <kbd>E</kbd> EXAMINE NEARBY MODULE · CLICK A MODULE TO INSPECT</div>}
    {viewMode==="3d"&&inspectedModule!==null&&<div className="module-inspection"><button className="inspection-close" onClick={()=>setInspectedModule(null)}>×</button><small>MODULE INSPECTION · LAYER 0{inspectedModule+1}</small><strong>{stages[inspectedModule].component}</strong><p>{stages[inspectedModule].detail}</p><code>{stages[inspectedModule].code}</code><button onClick={()=>setViewMode("code")}>OPEN IN CODE MODE ↗</button></div>}
    <div className="flow-stations">{stages.map((s,i)=><button type="button" key={s.name} onClick={()=>setSelectedStep(i)} className={"flow-station "+(selectedStep===i?"inspecting ":"")+(step===i?"active":step>i?"complete":"")}><b>0{i+1} · {s.short}</b><strong>{s.name}</strong><span>{step>i?"COMPLETED":step===i?(status==="RUNNING"?"EXECUTING":"REACHED"):"STANDBY"}</span><em>INSPECT</em></button>)}</div>
