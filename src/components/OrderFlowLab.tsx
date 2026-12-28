@@ -106,7 +106,9 @@ export default function OrderFlowLab({onBack}:{onBack:()=>void}) {
  const [viewMode,setViewMode]=useState<"3d"|"code"|"xray">("3d");
  const [step,setStep]=useState(-1);
  const [selectedStep,setSelectedStep]=useState(0);
- const [selectedConnection,setSelectedConnection]=useState<number|null>(null);\n const [inspectedModule,setInspectedModule]=useState<number|null>(null);\n const [layers,setLayers]=useState({services:true,routes:true,trace:true});
+ const [selectedConnection,setSelectedConnection]=useState<number|null>(null);
+ const [inspectedModule,setInspectedModule]=useState<number|null>(null);
+ const [layers,setLayers]=useState({services:true,routes:true,trace:true});
  const nextStep=useRef(0);
  const [status,setStatus]=useState("READY");
  const [error,setError]=useState(false);
