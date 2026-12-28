@@ -17,7 +17,7 @@ const portals: PortalConfig[] = [
   { id: "incident", position: [3, 0, -1], color: "#f6ad75", label: "INCIDENT LAB", enabled: false }
 ];
 
-function Portal({ portal, onEnter }: { portal: PortalConfig; onEnter: () => void }) {
+function Portal({ portal, onEnter }: { portal: PortalConfig; onEnter: (portalId: string) => void }) {
   const color = portal.color;
   return (
     <group position={portal.position}>
@@ -107,7 +107,7 @@ function Avatar({ onNearbyChange, onEnter }: { onNearbyChange: (portal: PortalCo
       keys.current.add(event.key.toLowerCase());
       if (event.key.toLowerCase() === "e") {
         const nearest = portals.find((portal) => portal.enabled && position.current.distanceTo(new THREE.Vector3(portal.position[0], 0, portal.position[2])) < 1.9);
-        if (nearest) onEnter();
+        if (nearest) onEnter(nearest.id);
       }
     };
     const up = (event: KeyboardEvent) => keys.current.delete(event.key.toLowerCase());
@@ -188,7 +188,7 @@ export default function World({ onEnterLab, onEnterFlow }: { onEnterLab: () => v
         {portals.map((portal) => (
           <Portal key={portal.id} portal={portal} onEnter={portal.id === "orderflow" ? onEnterFlow : portal.enabled ? onEnterLab : () => undefined} />
         ))}
-        <Avatar onNearbyChange={setNearby} onEnter={onEnterLab} />
+        <Avatar onNearbyChange={setNearby} onEnter={(id) => id === "orderflow" ? onEnterFlow() : onEnterLab()} />
       </Canvas>
       <div className="movement-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE <span>•</span> <kbd>E</kbd> ENTER PORTAL <span>•</span> CAMERA FOLLOWS AVATAR</div>
       {nearby && (
