@@ -13,7 +13,7 @@ type PortalConfig = {
 
 const portals: PortalConfig[] = [
   { id: "database", position: [-3, 0, -1], color: "#6fffe9", label: "DATABASE LAB", enabled: true },
-  { id: "automation", position: [0, 0, -3.2], color: "#a78bfa", label: "AUTOMATION LAB", enabled: false },
+  { id: "orderflow", position: [0, 0, -3.2], color: "#a78bfa", label: "ORDER FLOW LAB", enabled: true },
   { id: "incident", position: [3, 0, -1], color: "#f6ad75", label: "INCIDENT LAB", enabled: false }
 ];
 
@@ -43,6 +43,16 @@ function Portal({ portal, onEnter }: { portal: PortalConfig; onEnter: () => void
   );
 }
 
+function Headquarters() {
+  return <group position={[0,0,-7.1]}>
+    <mesh position={[0,1.5,0]} castShadow><boxGeometry args={[5,3,2.1]}/><meshStandardMaterial color="#14263a" metalness={0.55}/></mesh>
+    <mesh position={[0,3.15,0]} rotation={[0,0,Math.PI/4]}><coneGeometry args={[3.7,1.5,4]}/><meshStandardMaterial color="#263b54"/></mesh>
+    <mesh position={[0,1.55,1.06]}><planeGeometry args={[3.8,1.7]}/><meshBasicMaterial color="#103044"/></mesh>
+    {[-1.4,-0.45,0.45,1.4].map(x=><mesh key={x} position={[x,1.6,1.09]}><boxGeometry args={[0.55,1.1,0.03]}/><meshBasicMaterial color="#62e9d4" transparent opacity={0.55}/></mesh>)}
+    <mesh position={[0,0.55,1.1]}><boxGeometry args={[0.8,1.1,0.08]}/><meshStandardMaterial color="#6fffe9" emissive="#36cbb9" emissiveIntensity={0.5}/></mesh>
+    <Html position={[0,4.2,0]} center><div className="hq-sign">YOUR HQ <span>TECH UNIVERSE</span></div></Html>
+  </group>;
+}
 function CityBlock({ position, size, accent }: { position: [number, number, number]; size: [number, number, number]; accent: string }) {
   return (
     <group position={position}>
@@ -153,7 +163,7 @@ function Avatar({ onNearbyChange, onEnter }: { onNearbyChange: (portal: PortalCo
   );
 }
 
-export default function World({ onEnterLab }: { onEnterLab: () => void }) {
+export default function World({ onEnterLab, onEnterFlow }: { onEnterLab: () => void; onEnterFlow: () => void }) {
   const [nearby, setNearby] = useState<PortalConfig | null>(null);
   return (
     <div className="world-canvas">
@@ -168,7 +178,7 @@ export default function World({ onEnterLab }: { onEnterLab: () => void }) {
           <planeGeometry args={[24, 24]} />
           <meshStandardMaterial color="#0b1322" metalness={0.45} roughness={0.65} />
         </mesh>
-        <Walkway position={[-3, 0.02, 2.1]} rotation={0} />
+        <Headquarters />\n        <Walkway position={[-3, 0.02, 2.1]} rotation={0} />
         <Walkway position={[0, 0.02, 2.1]} rotation={0} />
         <Walkway position={[3, 0.02, 2.1]} rotation={0} />
         <CityBlock position={[-7.2, 0, -2.4]} size={[2.1, 3.6, 2.1]} accent="#397f91" />
@@ -176,7 +186,7 @@ export default function World({ onEnterLab }: { onEnterLab: () => void }) {
         <CityBlock position={[7.2, 0, -2.4]} size={[2.1, 4.5, 2.1]} accent="#8c6fc0" />
         <CityBlock position={[6.3, 0, 3.7]} size={[1.4, 2.8, 1.5]} accent="#8c6fc0" />
         {portals.map((portal) => (
-          <Portal key={portal.id} portal={portal} onEnter={portal.enabled ? onEnterLab : () => undefined} />
+          <Portal key={portal.id} portal={portal} onEnter={portal.id === "orderflow" ? onEnterFlow : portal.enabled ? onEnterLab : () => undefined} />
         ))}
         <Avatar onNearbyChange={setNearby} onEnter={onEnterLab} />
       </Canvas>
