@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { OrbitControls } from "@react-three/drei";
 import { ArrowLeft, Play, Pause, StepForward, RotateCcw, Terminal, Cpu, CircuitBoard, Activity, Code2, Network, Monitor } from "lucide-react";
 import * as THREE from "three";
 
@@ -19,7 +20,6 @@ const stages = [
 function ProjectAvatar({onInspect}:{onInspect:(index:number)=>void}) {
  const root=useRef<THREE.Group>(null),leftLeg=useRef<THREE.Group>(null),rightLeg=useRef<THREE.Group>(null);
  const keys=useRef(new Set<string>()),position=useRef(new THREE.Vector3(-5.1,0,2.1));
- const {camera}=useThree();
  useEffect(()=>{
   const down=(event:KeyboardEvent)=>{const key=event.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright","e"].includes(key)){const target=event.target as HTMLElement|null;if(target?.tagName!=="INPUT"&&target?.tagName!=="TEXTAREA")event.preventDefault();}keys.current.add(key);};
   const up=(event:KeyboardEvent)=>keys.current.delete(event.key.toLowerCase());
@@ -35,8 +35,6 @@ function ProjectAvatar({onInspect}:{onInspect:(index:number)=>void}) {
   const swing=moving?Math.sin(performance.now()*.012)*.5:0;
   if(leftLeg.current)leftLeg.current.rotation.x=swing;if(rightLeg.current)rightLeg.current.rotation.x=-swing;
   if(keys.current.has("e")){keys.current.delete("e");let nearest=-1,distance=1.65;stages.forEach((stage,index)=>{const d=position.current.distanceTo(new THREE.Vector3(stage.x,0,0));if(d<distance){distance=d;nearest=index;}});if(nearest>=0)onInspect(nearest);}
-  const target=new THREE.Vector3(position.current.x,position.current.y+3.8,position.current.z+7.5);
-  camera.position.lerp(target,1-Math.exp(-4*delta));camera.lookAt(position.current.x,0.7,position.current.z-1.2);
  });
  return <group ref={root} position={[-5.1,0,2.1]}>
   <mesh position={[0,1.02,0]} castShadow><capsuleGeometry args={[.22,.48,5,10]}/><meshStandardMaterial color="#152b45" metalness={.8} roughness={.25}/></mesh>
@@ -172,8 +170,8 @@ export default function OrderFlowLab({onBack}:{onBack:()=>void}) {
   {viewMode!=="code"&&<div className={"flow-visual "+(viewMode==="3d"?"wall-view":"xray-view")}>
    <div className="flow-visual-title"><span><CircuitBoard size={13}/> {viewMode==="3d"?"CONTROL WALL · LIVE DATA ROUTE":"X-RAY · SERVICE MAP"}</span><span>ORDER #TU-2048 · SIMULATED SIGNAL</span></div>
    {viewMode==="3d"&&<div className="project-layer-bar"><span>LAYERS</span><button className={layers.services?"selected":""} onClick={()=>setLayers(v=>({...v,services:!v.services}))}>SERVICES</button><button className={layers.routes?"selected":""} onClick={()=>setLayers(v=>({...v,routes:!v.routes}))}>DATA ROUTES</button><button className={layers.trace?"selected":""} onClick={()=>setLayers(v=>({...v,trace:!v.trace}))}>EXECUTION TRACE</button></div>}
-   <div className="flow-canvas"><Canvas camera={{position:[-5,4,9],fov:48}} dpr={[1,1.5]} gl={{antialias:true,alpha:false}} fallback={<div className="canvas-fallback">3D rendering is unavailable in this browser. The execution trace below remains available.</div>}><Motherboard step={step} running={status==="RUNNING"} onInspect={(index)=>{setSelectedStep(index);setInspectedModule(index);}} showRoutes={layers.routes} showServices={layers.services} showTrace={layers.trace}/>{viewMode==="3d"&&<ProjectAvatar onInspect={(index)=>{setSelectedStep(index);setInspectedModule(index);}}/>}</Canvas></div>
-   {viewMode==="3d"&&<div className="avatar-help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE <span>·</span> <kbd>E</kbd> EXAMINE NEARBY MODULE · CLICK A MODULE TO INSPECT</div>}
+   <div className="flow-canvas"><Canvas camera={{position:[-5,4,9],fov:48}} dpr={[1,1.5]} gl={{antialias:true,alpha:false}} fallback={<div className="canvas-fallback">3D rendering is unavailable in this browser. The execution trace below remains available.</div>}><Motherboard step={step} running={status==="RUNNING"} onInspect={(index)=>{setSelectedStep(index);setInspectedModule(index);}} showRoutes={layers.routes} showServices={layers.services} showTrace={layers.trace}/>{viewMode==="3d"&&<ProjectAvatar onInspect={(index)=>{setSelectedStep(index);setInspectedModule(index);}}/>}<OrbitControls makeDefault target={[0,0.6,0]} enableDamping dampingFactor={0.08} enablePan minDistance={5} maxDistance={18} minPolarAngle={0.12} maxPolarAngle={Math.PI/2-0.04} rotateSpeed={0.75}/></Canvas></div>
+   {viewMode==="3d"&&<div className="avatar-help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE <span>·</span> DRAG TO ORBIT 360° · SCROLL TO ZOOM <span>·</span> <kbd>E</kbd> EXAMINE NEARBY MODULE · CLICK A MODULE TO INSPECT</div>}
    {viewMode==="3d"&&inspectedModule!==null&&<div className="module-inspection"><button className="inspection-close" onClick={()=>setInspectedModule(null)}>×</button><small>MODULE INSPECTION · LAYER 0{inspectedModule+1}</small><strong>{stages[inspectedModule].component}</strong><p>{stages[inspectedModule].detail}</p><code>{stages[inspectedModule].code}</code><button onClick={()=>setViewMode("code")}>OPEN IN CODE MODE ↗</button></div>}
    <div className="flow-stations">{stages.map((s,i)=><button type="button" key={s.name} onClick={()=>setSelectedStep(i)} className={"flow-station "+(selectedStep===i?"inspecting ":"")+(step===i?"active":step>i?"complete":"")}><b>0{i+1} · {s.short}</b><strong>{s.name}</strong><span>{step>i?"COMPLETED":step===i?(status==="RUNNING"?"EXECUTING":"REACHED"):"STANDBY"}</span><em>INSPECT</em></button>)}</div>
   </div>}
