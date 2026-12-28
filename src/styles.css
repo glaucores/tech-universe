@@ -42,3 +42,24 @@
 .flow-toolbar .reset-button:disabled{opacity:.35;cursor:not-allowed}
 .flow-toolbar .reset-button{white-space:nowrap}
 @media(max-width:760px){.flow-toolbar{gap:7px}.flow-toolbar .reset-button{padding:0 8px;font-size:8px}.flow-station em{opacity:1}}
+
+/* Interactive X-Ray service connection inspector */
+.connection-panel{margin-top:13px;border:1px solid #25354a;border-radius:8px;overflow:hidden;background:#0c1421}
+.connection-heading{height:40px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1e3044;color:#8396ad;font:8px "DM Mono",monospace;letter-spacing:.6px}
+.connection-heading span:first-child{display:flex;align-items:center;gap:7px;color:#75e8d5}
+.connection-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.connection-card{display:flex;align-items:flex-start;gap:10px;text-align:left;min-width:0;padding:13px 12px;border:0;border-right:1px solid #203148;background:transparent;color:#d9e7f4;cursor:pointer}
+.connection-card:last-child{border-right:0}
+.connection-card:hover,.connection-card.selected{background:rgba(85,221,202,.08)}
+.connection-card.selected{box-shadow:inset 0 2px #65e7d2}
+.connection-index{font:9px "DM Mono",monospace;color:#69dcca}
+.connection-route{display:flex;flex-direction:column;gap:5px;min-width:0}
+.connection-route strong{font:8px "DM Mono",monospace;overflow-wrap:anywhere}
+.connection-route i{font-style:normal;color:#62e4cf;font-size:12px}
+.connection-route small{font:8px "DM Mono",monospace;color:#8196ad;overflow-wrap:anywhere}
+.connection-open{margin-left:auto;white-space:nowrap;font:7px "DM Mono",monospace;color:#6edbc8;opacity:.8}
+.connection-detail{display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px;padding:14px;border-top:1px solid #203148;background:#0a111d}
+.connection-detail small{display:block;color:#70869e;font:8px "DM Mono",monospace;letter-spacing:.6px;margin-bottom:7px}
+.connection-detail p{margin:0;color:#a6b8c9;font-size:9px;line-height:1.6}
+.connection-detail code{display:block;color:#8ce2d2;font:9px/1.6 "DM Mono",monospace;overflow-wrap:anywhere}
+@media(max-width:760px){.connection-list{grid-template-columns:1fr}.connection-card{border-right:0;border-bottom:1px solid #203148}.connection-card:last-child{border-bottom:0}.connection-detail{grid-template-columns:1fr}.connection-heading{font-size:7px;gap:8px}}
