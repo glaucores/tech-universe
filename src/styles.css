@@ -72,3 +72,9 @@
 .world-footer-note{color:#50dff0}
 .portal-label{border-color:rgba(125,92,255,.8);box-shadow:0 0 22px rgba(125,92,255,.25),inset 0 0 14px rgba(125,92,255,.1)}
 .portal-label span{color:#b6a4ff}
+
+/* Expanded universe viewport */
+.universe-view{max-width:none;width:100%;padding:24px 28px 18px}
+.world-frame{height:calc(100vh - 225px);min-height:560px;max-height:920px}
+@media(max-width:900px){.universe-view{padding:22px 20px 16px}.world-frame{height:calc(100vh - 210px);min-height:520px}}
+@media(max-width:680px){.universe-view{padding:20px 12px 14px}.world-frame{height:68vh;min-height:460px;max-height:720px}}
