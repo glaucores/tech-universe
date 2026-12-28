@@ -47,16 +47,16 @@ function SecurityAvatar({onInspect}:{onInspect:(id:string)=>void}){
 }
 function SocRoom({onInspect,selected}:{onInspect:(id:string)=>void;selected:string|null}){
  return <group>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.12,0]} receiveShadow><planeGeometry args={[24,24]}/><meshStandardMaterial color="#050c17" metalness:.5 roughness:.5/></mesh>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.12,0]} receiveShadow><planeGeometry args={[24,24]}/><meshStandardMaterial color="#050c17" metalness={.5} roughness={.5}/></mesh>
   <gridHelper args={[24,48,"#16465d","#10263b"]} position={[0,-.105,0]}/>
-  <mesh position={[0,3,-7]}><boxGeometry args={[18,6,.25]}/><meshStandardMaterial color="#091728" metalness:.65 roughness:.3/></mesh>
+  <mesh position={[0,3,-7]}><boxGeometry args={[18,6,.25]}/><meshStandardMaterial color="#091728" metalness={.65} roughness={.3}/></mesh>
   <mesh position={[-8,2,0]}><boxGeometry args={[.25,4,14]}/><meshStandardMaterial color="#0b1a2a"/></mesh>
   <mesh position={[8,2,0]}><boxGeometry args={[.25,4,14]}/><meshStandardMaterial color="#0b1a2a"/></mesh>
   {[-6,-3,0,3,6].map(x=><mesh key={x} position={[x,2.1,-6.84]}><boxGeometry args={[.06,3.8,.04]}/><meshBasicMaterial color="#1b5871"/></mesh>)}
   <mesh position={[0,4.2,-6.8]}><boxGeometry args={[5,.06,.04]}/><meshBasicMaterial color="#ff5577"/></mesh>
   <Html position={[0,4.65,-6.7]} center><div className="soc-wall-title">NORTHSTAR SECURITY OPERATIONS CENTER</div></Html>
   {stations.map(s=><SecurityStation key={s.id} item={s} onInspect={onInspect} active={selected===s.id}/>)}
-  <mesh position={[0,.2,0]}><cylinderGeometry args={[1.15,1.35,.35,48]}/><meshStandardMaterial color="#10253a" metalness:.85 roughness:.22/></mesh>
+  <mesh position={[0,.2,0]}><cylinderGeometry args={[1.15,1.35,.35,48]}/><meshStandardMaterial color="#10253a" metalness={.85} roughness={.22}/></mesh>
   <mesh position={[0,.42,0]}><cylinderGeometry args={[.95,.95,.08,48]}/><meshBasicMaterial color="#ff5577" transparent opacity={.2}/></mesh>
   <pointLight position={[0,3,0]} color="#245c8b" intensity={1.8} distance={18}/>
   <pointLight position={[0,2,-5]} color="#ff5577" intensity={1.1} distance={10}/>
