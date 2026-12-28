@@ -75,13 +75,23 @@ export default function OrderFlowLab({onBack}:{onBack:()=>void}) {
     setLogs(v=>[...v,"[01] API GATEWAY · validation passed","[02] INVENTORY SERVICE · lookup started","[ERROR] Item SKU-8842 unavailable.","[TRACE] Circuit interrupted. Payment module was not called."]);
     if(timer.current!==null)window.clearInterval(timer.current);timer.current=null;return;
    }
+   const stage = stages[i];
+   if (!stage) {
+    if (timer.current !== null) window.clearInterval(timer.current);
+    timer.current = null;
+    setStatus("COMPLETED");
+    setLogs(v=>[...v,"[SUCCESS] Shipment object created.","[TRACE] Result returned to caller. Pipeline completed in demo mode."]);
+    return;
+   }
    setStep(i);
-   setLogs(v=>[...v,"["+String(i+1).padStart(2,"0")+"] "+stages[i].component+" · "+stages[i].name+" passed","[TRACE] "+["order.payload","inventory.available","payment.authorization","shipment.label"][i]+" updated."]);
+   const payloads = ["order.payload","inventory.available","payment.authorization","shipment.label"];
+   setLogs(v=>[...v,"["+String(i+1).padStart(2,"0")+"] "+stage.component+" · "+stage.name+" passed","[TRACE] "+payloads[i]+" updated."]);
    i++;
-   if(i===4){
+   if(i>=stages.length){
     setStatus("COMPLETED");
     setLogs(v=>[...v,"[SUCCESS] Shipment object created.","[TRACE] Result returned to caller. Pipeline completed in demo mode."]);
     if(timer.current!==null)window.clearInterval(timer.current);timer.current=null;
+   }
    }
   },1250);
  }
