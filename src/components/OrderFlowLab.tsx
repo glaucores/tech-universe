@@ -92,7 +92,6 @@ export default function OrderFlowLab({onBack}:{onBack:()=>void}) {
     setLogs(v=>[...v,"[SUCCESS] Shipment object created.","[TRACE] Result returned to caller. Pipeline completed in demo mode."]);
     if(timer.current!==null)window.clearInterval(timer.current);timer.current=null;
    }
-   }
   },1250);
  }
  const active=step<0?0:Math.min(step,3);
