@@ -21,6 +21,16 @@ export default function DatabaseLab({ onBack }: { onBack: () => void }) {
       setRan(false);
       return;
     }
+    if (!/\\bfrom\\s+incidents\\b/i.test(query)) {
+      setMessage("This lab contains one table: incidents. Use FROM incidents.");
+      setRan(false);
+      return;
+    }
+    if (/\\b(join|union|having|group\\s+by|with|into)\\b/i.test(query)) {
+      setMessage("That SQL feature is not available in this introductory sandbox yet.");
+      setRan(false);
+      return;
+    }
     if (/\b(insert|update|delete|drop|alter|truncate|create)\b/i.test(query)) {
       setMessage("Blocked: this read-only lab does not allow data changes.");
       setRan(false);
@@ -57,13 +67,18 @@ export default function DatabaseLab({ onBack }: { onBack: () => void }) {
   }
 
   return (
-    <section className="lab-view">
+    <section className="lab-view" onKeyDown={(event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault();
+        runQuery();
+      }
+    }}>
       <div className="lab-topline"><button className="back-button" onClick={onBack}>← BACK TO UNIVERSE</button><span className="lab-breadcrumb">LABS / DATABASE / SQL PLAYGROUND</span><span className="read-only"><ShieldCheck size={14} /> READ-ONLY SANDBOX</span></div>
       <div className="lab-heading"><div><div className="eyebrow">LAB 01 · DATA EXPLORATION</div><h1>Database <span>playground</span></h1><p>Explore a simulated incident database. Your queries run locally in this browser.</p></div><div className="lab-stat"><strong>{incidents.length}</strong><span>DEMO RECORDS</span></div></div>
       <div className="workspace">
         <aside className="schema-panel"><div className="panel-caption">EXPLORER</div><div className="schema-item active"><span className="table-icon">▦</span><div><strong>incidents</strong><small>6 rows · demo data</small></div></div><div className="schema-fields">{["id · integer","customer · text","service · text","priority · text","status · text","minutes_open · integer"].map((field) => <span key={field}>{field}</span>)}</div><div className="schema-note"><ShieldCheck size={15} /> No external database connection</div></aside>
         <div className="query-panel"><div className="editor-title"><span><Terminal size={15} /> QUERY EDITOR</span><span>SQL · READ ONLY</span></div><textarea spellCheck={false} value={query} onChange={(event) => setQuery(event.target.value)} aria-label="SQL query editor" />
-          <div className="editor-actions"><button className="run-button" onClick={runQuery}><Play size={15} fill="currentColor" /> RUN QUERY</button><button className="reset-button" onClick={() => { setQuery(starterQuery); setRows(incidents.filter((item) => item.status !== "Resolved")); setMessage("Starter query restored."); setRan(true); }}><RotateCcw size={14} /> RESET</button><span className="keyboard-hint">CTRL + ENTER (soon)</span></div>
+          <div className="editor-actions"><button className="run-button" onClick={runQuery}><Play size={15} fill="currentColor" /> RUN QUERY</button><button className="reset-button" onClick={() => { setQuery(starterQuery); setRows(incidents.filter((item) => item.status !== "Resolved")); setMessage("Starter query restored."); setRan(true); }}><RotateCcw size={14} /> RESET</button><span className="keyboard-hint">CTRL / ⌘ + ENTER</span></div>
           <div className={`query-status ${ran ? "success" : "warning"}`}><span className="status-dot" />{message}</div>
           <div className="results-title"><span>RESULTS</span><span>{rows.length} ROWS</span></div>
           <div className="results-scroll"><table><thead><tr>{columns.map((column) => <th key={column}>{column.replace("_", " ")}</th>)}</tr></thead><tbody>{rows.map((row, index) => <tr key={String(row.id ?? index)}>{columns.map((column) => <td key={column}>{column === "priority" || column === "status" ? <span className={`table-tag ${String(row[column]).toLowerCase().replace(" ", "-")}`}>{row[column]}</span> : row[column]}</td>)}</tr>)}{rows.length === 0 && <tr><td className="empty-results" colSpan={Math.max(columns.length, 1)}>No rows returned. Try another query.</td></tr>}</tbody></table></div>
