@@ -107,3 +107,22 @@
 .code-workbench-editor .code-explain{margin:0;padding:16px;border-top:1px solid #26394d}
 .orderflow-view .flow-disclaimer{padding:10px 0}
 @media(max-width:760px){.lab-mode-switch{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.lab-mode-switch button{justify-content:center;padding:10px 5px;font-size:7px;gap:5px}.code-workbench{grid-template-columns:1fr}.code-workbench-files{display:none}.orderflow-view .wall-view .flow-canvas{height:390px;min-height:330px}.orderflow-view .flow-toolbar{position:relative;top:auto}}
+
+
+/* Walkable project world, inspection layers and avatar controls */
+.project-layer-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px 12px;border-bottom:1px solid #1d3448;background:rgba(4,13,24,.96)}
+.project-layer-bar>span{margin-right:5px;color:#66849b;font:8px "DM Mono",monospace;letter-spacing:1px}
+.project-layer-bar button{padding:6px 9px;border:1px solid #2a4056;border-radius:4px;background:#0b1725;color:#70869b;font:8px "DM Mono",monospace;letter-spacing:.5px;cursor:pointer}
+.project-layer-bar button.selected{border-color:#3e9b91;background:#102c32;color:#80efdc;box-shadow:0 0 12px rgba(89,224,205,.1)}
+.orderflow-view .wall-view .flow-canvas{height:min(62vh,610px);min-height:430px;position:relative}
+.avatar-help{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;background:#071321;border-top:1px solid #1c3448;color:#80a0b2;font:8px "DM Mono",monospace;letter-spacing:.5px}
+.avatar-help kbd{min-width:18px;height:18px;display:inline-grid;place-items:center;border:1px solid #3b5a70;border-bottom-width:2px;border-radius:3px;background:#102235;color:#e0f7ff;font:9px "DM Mono",monospace}
+.avatar-help span{color:#55dfcb;padding:0 5px}
+.module-inspection{position:absolute;z-index:4;right:16px;top:66px;width:min(330px,calc(100% - 32px));padding:16px;border:1px solid #3a7c83;border-radius:8px;background:rgba(5,16,29,.96);box-shadow:0 12px 40px rgba(0,0,0,.5),0 0 24px rgba(60,225,210,.12);pointer-events:auto}
+.module-inspection small{display:block;color:#62cdbc;font:8px "DM Mono",monospace;letter-spacing:1px;margin-bottom:9px}
+.module-inspection strong{display:block;color:#e1fbff;font:13px "DM Mono",monospace}
+.module-inspection p{color:#9bb2c4;font-size:10px;line-height:1.6;margin:9px 0}
+.module-inspection code{display:block;padding:9px;border:1px solid #20384b;border-radius:4px;background:#07101c;color:#a6e9dc;font:9px/1.6 "DM Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.module-inspection>button:last-child{margin-top:11px;padding:8px 10px;border:1px solid #397f78;border-radius:4px;background:#10312f;color:#8cf3df;font:8px "DM Mono",monospace;cursor:pointer}
+.inspection-close{position:absolute;right:9px;top:7px;border:0;background:transparent;color:#9bb2c4;font-size:19px;cursor:pointer}
+@media(max-width:760px){.orderflow-view .wall-view .flow-canvas{height:470px;min-height:390px}.avatar-help{font-size:7px;flex-wrap:wrap}.module-inspection{top:54px;right:8px;width:min(290px,calc(100% - 16px))}}
