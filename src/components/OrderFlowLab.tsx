@@ -3,6 +3,12 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { ArrowLeft, Play, Pause, StepForward, RotateCcw, Terminal, Cpu, CircuitBoard, Activity } from "lucide-react";
 import * as THREE from "three";
 
+const connections = [
+ {from:"API GATEWAY",to:"INVENTORY SERVICE",label:"POST /inventory/check",payload:"order.items · SKU-8842 · quantity: 2",response:"available: true · reservation: INV-7781",purpose:"Confirms that every requested item is available before the order can proceed."},
+ {from:"INVENTORY SERVICE",to:"PAYMENT MODULE",label:"POST /payments/authorize",payload:"order.total · currency: EUR · orderId: TU-2048",response:"authorized: true · authorization: PAY-3910",purpose:"Passes the validated order total to the payment module for simulated authorization."},
+ {from:"PAYMENT MODULE",to:"SHIPPING SERVICE",label:"POST /shipping/label",payload:"orderId · deliveryAddress · parcelLines",response:"labelId: SHP-2048 · status: created",purpose:"Hands the paid order to shipping so a simulated delivery label can be prepared."}
+];
+
 const stages = [
  {name:"Validate order",short:"INPUT GATE",code:"if (!order.id || !order.items.length) throw Error('Invalid order');",detail:"The API receives the order and checks its identifier, item list and required fields before allowing the process to continue.",component:"API GATEWAY",x:-4.2},
  {name:"Check inventory",short:"STOCK BUS",code:"const available = inventory.hasAll(order.items);",detail:"The inventory service checks product availability. If an item is missing, the flow stops here and payment is never requested.",component:"INVENTORY SERVICE",x:-1.4},
@@ -56,6 +62,7 @@ function Motherboard({step,running}:{step:number;running:boolean}) {
 export default function OrderFlowLab({onBack}:{onBack:()=>void}) {
  const [step,setStep]=useState(-1);
  const [selectedStep,setSelectedStep]=useState(0);
+ const [selectedConnection,setSelectedConnection]=useState<number|null>(null);
  const nextStep=useRef(0);
  const [status,setStatus]=useState("READY");
  const [error,setError]=useState(false);
@@ -64,7 +71,7 @@ export default function OrderFlowLab({onBack}:{onBack:()=>void}) {
  useEffect(()=>()=>{if(timer.current!==null)window.clearInterval(timer.current)},[]);
  function reset(){
   if(timer.current!==null)window.clearInterval(timer.current);
-  timer.current=null;nextStep.current=0;setStep(-1);setSelectedStep(0);setStatus("READY");
+  timer.current=null;nextStep.current=0;setStep(-1);setSelectedStep(0);setSelectedConnection(null);setStatus("READY");
   setLogs(["[SYSTEM] Circuit reset.","[INFO] Demo order #TU-2048 ready.","[TRACE] Waiting for execution signal."]);
  }
  function processNextStage(){
@@ -125,6 +132,11 @@ export default function OrderFlowLab({onBack}:{onBack:()=>void}) {
    <div className="flow-visual-title"><span><CircuitBoard size={13}/> MOTHERBOARD VIEW · LIVE DATA ROUTE</span><span>ORDER #TU-2048 · SIMULATED SIGNAL</span></div>
    <div className="flow-canvas"><Canvas camera={{position:[0,7.8,10.8],fov:42}} dpr={[1,1.5]} gl={{antialias:true,alpha:false}} fallback={<div className="canvas-fallback">3D rendering is unavailable in this browser. The execution trace below remains available.</div>}><Motherboard step={step} running={status==="RUNNING"}/></Canvas></div>
    <div className="flow-stations">{stages.map((s,i)=><button type="button" key={s.name} onClick={()=>setSelectedStep(i)} className={"flow-station "+(selectedStep===i?"inspecting ":"")+(step===i?"active":step>i?"complete":"")}><b>0{i+1} · {s.short}</b><strong>{s.name}</strong><span>{step>i?"COMPLETED":step===i?(status==="RUNNING"?"EXECUTING":"REACHED"):"STANDBY"}</span><em>INSPECT</em></button>)}</div>
+  </div>
+  <div className="connection-panel">
+   <div className="connection-heading"><span><Activity size={14}/> SERVICE CONNECTIONS</span><span>SELECT A LINK TO INSPECT THE REQUEST / RESPONSE</span></div>
+   <div className="connection-list">{connections.map((connection,i)=><button type="button" key={connection.label} className={"connection-card "+(selectedConnection===i?"selected":"")} onClick={()=>{setSelectedConnection(i);setSelectedStep(i);}}><span className="connection-index">0{i+1}</span><span className="connection-route"><strong>{connection.from}</strong><i>→</i><strong>{connection.to}</strong><small>{connection.label}</small></span><span className="connection-open">INSPECT ↗</span></button>)}</div>
+   {selectedConnection!==null&&<div className="connection-detail"><div><small>WHY THIS CALL HAPPENS</small><p>{connections[selectedConnection].purpose}</p></div><div><small>REQUEST PAYLOAD</small><code>{connections[selectedConnection].payload}</code></div><div><small>SIMULATED RESPONSE</small><code>{connections[selectedConnection].response}</code></div></div>}
   </div>
   <div className="flow-inspector">
    <div className="inspector-heading"><span><Activity size={14}/> EXECUTION INSPECTOR</span><span>{status==="COMPLETED"?"ALL MODULES VISITED":status==="RUNNING"?"TRACE IN PROGRESS":"SELECTED MODULE · 0"+(active+1)}</span></div>
