@@ -32,3 +32,13 @@
 .data-detail code{font:9px "DM Mono",monospace;color:#91dccc;overflow-wrap:anywhere;margin-bottom:9px}
 .data-detail strong{font:10px "DM Mono",monospace;color:#80e4c2}
 @media(max-width:760px){.flow-canvas{height:260px}.inspector-body{grid-template-columns:1fr}.data-detail{border-left:0;border-top:1px solid #26384c;padding:12px 0 0}.inspector-heading{font-size:7px}.flow-stations{grid-template-columns:repeat(2,1fr)}}
+
+/* X-Ray interactive module inspection */
+.flow-station{appearance:none;text-align:left;background:transparent;color:inherit;cursor:pointer;position:relative;transition:background .18s ease}
+.flow-station:hover,.flow-station.inspecting{background:rgba(91,220,203,.08)}
+.flow-station.inspecting{box-shadow:inset 0 2px #65e7d2}
+.flow-station em{font:7px "DM Mono",monospace;font-style:normal;letter-spacing:.7px;color:#65cdbb;opacity:0;margin-top:1px}
+.flow-station:hover em,.flow-station.inspecting em{opacity:1}
+.flow-toolbar .reset-button:disabled{opacity:.35;cursor:not-allowed}
+.flow-toolbar .reset-button{white-space:nowrap}
+@media(max-width:760px){.flow-toolbar{gap:7px}.flow-toolbar .reset-button{padding:0 8px;font-size:8px}.flow-station em{opacity:1}}
